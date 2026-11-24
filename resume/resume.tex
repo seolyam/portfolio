@@ -1,0 +1,273 @@
+\documentclass[10pt, letterpaper]{article}
+
+% Packages:
+\usepackage[
+    ignoreheadfoot, % set margins without considering header and footer
+    top=1.5 cm, % seperation between body and page edge from the top
+    bottom=1.5 cm, % seperation between body and page edge from the bottom
+    left=1.5 cm, % seperation between body and page edge from the left
+    right=1.5 cm, % seperation between body and page edge from the right
+    footskip=1.0 cm, % seperation between body and footer
+    % showframe % for debugging
+]{geometry} % for adjusting page geometry
+\usepackage{titlesec} % for customizing section titles
+\usepackage{tabularx} % for making tables with fixed width columns
+\usepackage{array} % tabularx requires this
+\usepackage[dvipsnames]{xcolor} % for coloring text
+\definecolor{primaryColor}{RGB}{0, 0, 0} % define primary color
+\usepackage{enumitem} % for customizing lists
+\usepackage{fontawesome5} % for using icons
+\usepackage{amsmath} % for math
+\usepackage[
+    pdftitle={Lhiam Andrei Lingco - Resume},
+    pdfauthor={Lhiam Andrei Lingco},
+    pdfsubject={Software Developer Resume},
+    pdfkeywords={Software Developer, Full-Stack, TypeScript, Next.js, React, Supabase},
+    pdfcreator={LaTeX with RenderCV},
+    colorlinks=true,
+    urlcolor=primaryColor
+]{hyperref} % for links, metadata and bookmarks
+\usepackage{calc} % for calculating lengths
+\usepackage{bookmark} % for bookmarks
+\usepackage{changepage} % for one column entries (adjustwidth environment)
+\usepackage{paracol} % for two column entries
+\usepackage{needspace} % for avoiding page brake right after the section title
+\usepackage{iftex} % check if engine is pdflatex, xetex or luatex
+
+% Ensure that generate pdf is machine readable/ATS parsable:
+\ifPDFTeX
+    \input{glyphtounicode}
+    \pdfgentounicode=1
+    \usepackage[T1]{fontenc}
+    \usepackage[utf8]{inputenc}
+    \usepackage{lmodern}
+\fi
+
+\usepackage{charter}
+
+% Some settings:
+\raggedright
+\AtBeginEnvironment{adjustwidth}{\partopsep0pt} % remove space before adjustwidth environment
+\pagestyle{empty} % no header or footer
+\setcounter{secnumdepth}{0} % no section numbering
+\setlength{\parindent}{0pt} % no indentation
+\setlength{\topskip}{0pt} % no top skip
+\setlength{\columnsep}{0.15cm} % set column seperation
+\pagenumbering{gobble} % no page numbering
+
+\titleformat{\section}{\needspace{4\baselineskip}\bfseries\large}{}{0pt}{}[\vspace{1pt}\titlerule]
+
+\titlespacing{\section}{
+    % left space:
+    -1pt
+}{
+    % top space:
+    0.25 cm
+}{
+    % bottom space:
+    0.15 cm
+} % section title spacing
+
+\renewcommand\labelitemi{$\vcenter{\hbox{\small$\bullet$}}$} % custom bullet points
+\newenvironment{highlights}{
+    \begin{itemize}[
+        topsep=0.05 cm,
+        parsep=0.05 cm,
+        partopsep=0pt,
+        itemsep=0pt,
+        leftmargin=0 cm + 10pt
+    ]
+}{
+    \end{itemize}
+} % new environment for highlights
+
+\newenvironment{onecolentry}{
+    \begin{adjustwidth}{
+        0 cm + 0.00001 cm
+    }{
+        0 cm + 0.00001 cm
+    }
+}{
+    \end{adjustwidth}
+} % new environment for one column entries
+
+\newenvironment{twocolentry}[2][]{
+    \onecolentry
+    \def\secondColumn{#2}
+    \setcolumnwidth{\fill, 5.5 cm} % 5.5 cm fits the longest repo URL
+    \begin{paracol}{2}
+}{
+    \switchcolumn \raggedleft \secondColumn
+    \end{paracol}
+    \endonecolentry
+} % new environment for two column entries
+
+\newenvironment{header}{
+    \setlength{\topsep}{0pt}\par\kern\topsep\centering\linespread{1.5}
+}{
+    \par\kern\topsep
+} % new environment for the header
+
+% save the original href command in a new command:
+\let\hrefWithoutArrow\href
+
+\begin{document}
+    \newcommand{\AND}{\unskip
+        \cleaders\copy\ANDbox\hskip\wd\ANDbox
+        \ignorespaces
+    }
+    \newsavebox\ANDbox
+    \sbox\ANDbox{$|$}
+
+    \begin{header}
+        \fontsize{25 pt}{25 pt}\selectfont Lhiam Andrei Lingco
+
+        \vspace{5 pt}
+
+        \normalsize
+        \mbox{\hrefWithoutArrow{mailto:leeyam.dev@gmail.com}{leeyam.dev@gmail.com}}%
+        \kern 5.0 pt%
+        \AND%
+        \kern 5.0 pt%
+        \mbox{\hrefWithoutArrow{https://seolyam.com}{seolyam.com}}%
+        \kern 5.0 pt%
+        \AND%
+        \kern 5.0 pt%
+        \mbox{\hrefWithoutArrow{https://linkedin.com/in/seolyam}{linkedin.com/in/seolyam}}%
+        \kern 5.0 pt%
+        \AND%
+        \kern 5.0 pt%
+        \mbox{\hrefWithoutArrow{https://github.com/seolyam}{github.com/seolyam}}%
+    \end{header}
+
+    \vspace{5 pt - 0.3 cm}
+
+
+    \section{Projects}
+
+    \begin{twocolentry}{
+        \href{https://github.com/omsimos/umamin}{\small github.com/omsimos/umamin}
+    }
+        \textbf{\href{https://umamin.link}{Umamin}} — \textit{QA \& Contributor}
+    \end{twocolentry}
+    \vspace{0.05 cm}
+    \begin{onecolentry}
+        \begin{highlights}
+            \item Performed QA testing and shipped feature updates for an encrypted anonymous messaging platform with \textbf{3M+ users} and \textbf{17.5M+ page visits}, working directly with the founders on performance and stability.
+            \item Merged a fix for duplicate-username error handling in account creation (\textbf{Next.js, TypeScript}).
+        \end{highlights}
+    \end{onecolentry}
+
+    \vspace{0.12 cm}
+
+    \begin{twocolentry}{
+        \href{https://github.com/Kirazul/Eclipse}{\small github.com/Kirazul/Eclipse}
+    }
+        \textbf{Eclipse} — \textit{Co-Maintainer}
+    \end{twocolentry}
+    \vspace{0.05 cm}
+    \begin{onecolentry}
+        \begin{highlights}
+            \item Co-maintain a \textbf{C++} cosmetic overlay for WoW 3.3.5a with \textbf{1,000+ concurrent players} and a \textbf{900+ member} \href{https://discord.gg/9CwbKjwUfZ}{Discord}.
+            \item Built on \textbf{Direct3D 9} and \textbf{ImGui}; I ship features, fixes, and releases alongside its creator.
+            \item Built \textbf{\href{https://eclipsewow.vercel.app}{Eclipse Web}} (\textbf{Next.js, Supabase, Three.js}), the official community site: a gallery where players publish, browse, and upvote looks, a 3D dressing room, and two-way sync with the game.
+        \end{highlights}
+    \end{onecolentry}
+
+    \vspace{0.12 cm}
+
+    \begin{twocolentry}{
+        \href{https://github.com/seolyam/artnme}{\small github.com/seolyam/artnme}
+    }
+        \textbf{\href{https://artnme.vercel.app}{Art N Me}}
+    \end{twocolentry}
+    \vspace{0.05 cm}
+    \begin{onecolentry}
+        \begin{highlights}
+            \item Built a full-stack order management system and public landing page for a local printing business using \textbf{Next.js, TypeScript, Supabase, and Drizzle ORM}, handling customer quote requests and day-to-day shop operations.
+            \item Developed a 3D apparel customizer in \textbf{React Three Fiber and Three.js} with graphic upload, colors, and 360° export.
+            \item Added AI order drafting (\textbf{AI SDK, Vercel AI Gateway}) from English, Tagalog, and Hiligaynon chats; code sets prices, staff approve saves. Evals on \textbf{44 chats}: \textbf{100\%} of items correct, \textbf{0} prices changed by prompt injection.
+            \item Built a staff portal with a payment ledger, job assignment, and reports, tested with \textbf{Vitest} and \textbf{Playwright}.
+        \end{highlights}
+    \end{onecolentry}
+
+
+    \section{Experience}
+
+    \begin{twocolentry}{Jan 2026 – Mar 2026}
+        \textbf{Software Developer Intern}, \textit{Negros Electric and Power Corporation (Negros Power)}
+    \end{twocolentry}
+    \vspace{0.05 cm}
+    \begin{onecolentry}
+        \begin{highlights}
+            \item Built an internal budget submission tool with a 3-tier approval workflow (Requester $\rightarrow$ Reviewer $\rightarrow$ Approver) using \textbf{Next.js, TypeScript, Supabase, and Drizzle ORM}, with validated forms in React Hook Form and Zod.
+            \item Built a booking and visitor management system with QR code check-ins, request tracking, admin dashboards, audit logs, automated email notifications, and PDF/PNG export of requests.
+            \item Merged \textbf{60+ pull requests} across both systems, including mobile layouts and client-side filtering.
+        \end{highlights}
+    \end{onecolentry}
+
+    \vspace{0.12 cm}
+
+    \begin{twocolentry}{Aug 2024 – Apr 2026}
+        \textbf{Web Development Lead}, \textit{Google Developer Groups on Campus – USLS}
+    \end{twocolentry}
+    \vspace{0.05 cm}
+    \begin{onecolentry}
+        \begin{highlights}
+            \item Led development of the chapter's \href{https://gdgoc-event.vercel.app}{event and project showcase platform} in \textbf{Next.js, TypeScript, and Tailwind CSS}, serving a \textbf{550+ member} chapter across \textbf{20+ events} and \textbf{10+ projects}.
+            \item Built internal tools and showcase pages end to end, from responsive UI to backend services, for \textbf{1,000+ participants}.
+        \end{highlights}
+    \end{onecolentry}
+
+    \vspace{0.12 cm}
+
+    \begin{twocolentry}{Jul 2022 – Present}
+        \textbf{Open-Source Contributor}, \textit{Ollama, Transmorpher, Skua, BonxieMux}
+    \end{twocolentry}
+    \vspace{0.05 cm}
+    \begin{onecolentry}
+        \begin{highlights}
+            \item \textbf{\href{https://github.com/Kirazul/Transmorpher}{Transmorpher}} (WoW appearance suite, \textbf{Lua}): merged 3 PRs, including loadout import/export and the v1.1.9 release.
+            \item \textbf{\href{https://github.com/auqw/Scripts}{Skua}} (AQW automation, \textbf{C\#}): merged a script into the community library. \textbf{\href{https://github.com/JonasAlv/BonxieMux}{BonxieMux}} (\textbf{C\#}): fixed tab scaling on HiDPI Linux displays. \textbf{\href{https://github.com/ollama/ollama/pull/13116}{Ollama}}: merged a documentation fix.
+        \end{highlights}
+    \end{onecolentry}
+
+
+    \section{Education}
+
+    \begin{twocolentry}{Aug 2022 – Apr 2026}
+        \textbf{University of Saint La Salle}, BS in Information Technology
+    \end{twocolentry}
+    \vspace{0.05 cm}
+    \begin{onecolentry}
+        \begin{highlights}
+            \item \textbf{Magna Cum Laude} — GWA 1.36 / 96.4\% (1.00 is the highest grade)
+        \end{highlights}
+    \end{onecolentry}
+
+    \vspace{0.12 cm}
+
+    \begin{twocolentry}{Jun 2020 – Aug 2022}
+        \textbf{STI West Negros University}, Senior High School (Mobile App \& Web Development)
+    \end{twocolentry}
+    \vspace{0.05 cm}
+    \begin{onecolentry}
+        \begin{highlights}
+            \item Highest Honors (98 average); \textbf{Champion, Research Colloquium 2022}
+            \item Co-developed Trackasone, an open-source collaborative task tracking platform used by students and faculty
+        \end{highlights}
+    \end{onecolentry}
+
+
+    \section{Technical Skills}
+
+    \begin{onecolentry}
+        \textbf{Languages:} TypeScript, JavaScript, SQL, C++, C\#, Python, Lua, HTML, CSS \\
+        \textbf{Frontend:} React, Next.js, Tailwind CSS, shadcn/ui, React Hook Form, Zod, React Three Fiber, Three.js \\
+        \textbf{Backend \& Data:} Node.js, Supabase (PostgreSQL, Auth), Drizzle ORM, Turso \\
+        \textbf{Testing:} Vitest, Playwright \\
+        \textbf{AI:} AI SDK, Vercel AI Gateway, LLM evals, Claude Code, Antigravity, OpenCode, Ollama, llama.cpp \\
+        \textbf{DevOps \& Tools:} Git, GitHub Actions, Vercel, Railway
+    \end{onecolentry}
+
+\end{document}
