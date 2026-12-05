@@ -7,6 +7,8 @@ export type OwlMarkProps = {
   title?: string;
   /** Renders lids fully lowered over the eyes (used on the 404 route). */
   closed?: boolean;
+  /** Marks SSR hero/header copies so the fixed OwlStage hides them once hydrated. */
+  ssrSlot?: "hero" | "header";
 };
 
 function EyeCircles({ leftClipId, rightClipId }: { leftClipId: string; rightClipId: string }) {
@@ -34,7 +36,7 @@ function EyeCircles({ leftClipId, rightClipId }: { leftClipId: string; rightClip
   );
 }
 
-export function OwlMark({ className, title, closed = false }: OwlMarkProps) {
+export function OwlMark({ className, title, closed = false, ssrSlot }: OwlMarkProps) {
   const rawId = useId();
   const uid = `owl-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
@@ -54,6 +56,7 @@ export function OwlMark({ className, title, closed = false }: OwlMarkProps) {
       aria-label={title}
       aria-hidden={title ? undefined : true}
       focusable="false"
+      data-owl-ssr={ssrSlot}
     >
       {title ? <title>{title}</title> : null}
       <defs>

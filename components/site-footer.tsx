@@ -8,14 +8,20 @@ export function SiteFooter({ id }: { id?: string }) {
       id={id}
       className="flex min-h-[72svh] flex-col justify-between gap-16 border-t border-line py-tight sm:py-[calc(var(--gutter)*2.5)]"
     >
-      <div className="nw-grid items-baseline gap-y-6">
+      <div className="nw-grid items-baseline gap-y-6" data-reveal-group>
         <div className="col-span-full md:col-span-3 lg:col-span-5">
-          <h2 className="m-0 text-l-display font-medium leading-[1.1] tracking-[-0.02em] text-ink">
+          <h2
+            data-reveal
+            className="m-0 text-l-display font-medium leading-[1.1] tracking-[-0.02em] text-ink"
+          >
             Let&rsquo;s talk.
           </h2>
         </div>
 
-        <div className="col-span-full flex flex-wrap items-center gap-4 md:col-span-3 md:justify-self-end lg:col-span-7">
+        <div
+          data-reveal
+          className="col-span-full flex flex-wrap items-center gap-4 md:col-span-3 md:justify-self-end lg:col-span-7"
+        >
           <a
             href={`mailto:${site.email}`}
             className="nw-inline-link min-h-11 py-2 text-m-display font-medium tracking-[-0.01em] text-ink"
@@ -27,7 +33,7 @@ export function SiteFooter({ id }: { id?: string }) {
       </div>
 
       <div className="nw-grid items-end">
-        <div className="col-span-full flex flex-wrap items-end justify-between gap-6">
+        <div data-reveal className="col-span-full flex flex-wrap items-end justify-between gap-6">
           <p
             aria-hidden="true"
             className="m-0 text-[clamp(2.5rem,0.9rem+8vw,9rem)] font-semibold uppercase leading-[0.86] tracking-[-0.05em] text-ink"

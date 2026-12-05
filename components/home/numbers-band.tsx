@@ -1,3 +1,9 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { gsap } from "@/lib/gsap";
+import { formatFigure, parseFigure, prefersReducedMotion } from "@/lib/motion";
+
 type HighlightNumber = {
   value: string;
   label: string;
@@ -30,17 +36,78 @@ const numbers: HighlightNumber[] = [
 ];
 
 export function NumbersBand() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || prefersReducedMotion()) return;
+
+    const valueEls = Array.from(section.querySelectorAll<HTMLElement>("[data-count-value]"));
+    if (valueEls.length === 0) return;
+
+    const tweens: gsap.core.Tween[] = [];
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          io.unobserve(entry.target);
+
+          for (const el of valueEls) {
+            const raw = el.dataset.countValue ?? "";
+            const figure = parseFigure(raw);
+            if (!figure || figure.to === 0) continue;
+
+            const counter = { value: 0 };
+            el.textContent = formatFigure(0, figure);
+            const tween = gsap.to(counter, {
+              value: figure.to,
+              duration: 1.4,
+              ease: "expo.out",
+              onUpdate: () => {
+                el.textContent = formatFigure(counter.value, figure);
+              },
+              onComplete: () => {
+                el.textContent = raw;
+              },
+            });
+            tweens.push(tween);
+          }
+        }
+      },
+      { threshold: 0.3 },
+    );
+
+    io.observe(section);
+
+    return () => {
+      io.disconnect();
+      for (const tween of tweens) {
+        tween.kill();
+      }
+      for (const el of valueEls) {
+        if (el.dataset.countValue) {
+          el.textContent = el.dataset.countValue;
+        }
+      }
+    };
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       aria-label="By the numbers"
+      data-reveal-group
       className="nw-grid gap-y-8 pt-[calc(var(--gutter)*3)] pb-[calc(var(--gutter)*1)] sm:gap-y-10"
     >
       {numbers.map((item) => (
         <div
           key={item.source}
+          data-reveal
           className="col-span-2 border-t border-line pt-5 sm:col-span-3 lg:col-span-3"
         >
           <p
+            data-count-value={item.value}
             className={`m-0 font-semibold leading-[0.9] tracking-[-0.05em] tabular-nums text-[clamp(2.25rem,1.5rem+4.8vw,7.5rem)] ${
               item.accent ? "text-accent-text" : "text-ink"
             }`}

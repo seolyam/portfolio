@@ -162,15 +162,20 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           {/* Context & role */}
           <section
             aria-labelledby="context-heading"
+            data-reveal-group
             className="nw-grid gap-y-4 border-t border-line py-tight"
           >
             <h2
               id="context-heading"
+              data-reveal
               className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
             >
               Context
             </h2>
-            <div className="col-span-full max-w-[60ch] space-y-5 lg:col-start-5 lg:col-end-12">
+            <div
+              data-reveal
+              className="col-span-full max-w-[60ch] space-y-5 lg:col-start-5 lg:col-end-12"
+            >
               <p className="m-0 text-body leading-[1.6] text-ink">{caseStudy.context}</p>
               <p className="m-0 text-body leading-[1.6] text-muted">{caseStudy.role}</p>
             </div>
@@ -180,15 +185,20 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           {caseStudy.idea ? (
             <section
               aria-labelledby="idea-heading"
+              data-reveal-group
               className="nw-grid gap-y-4 border-t border-line py-tight sm:py-normal"
             >
               <h2
                 id="idea-heading"
+                data-reveal
                 className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
               >
                 The idea
               </h2>
-              <p className="col-span-full m-0 max-w-[34ch] text-l-display font-medium leading-[1.15] tracking-[-0.02em] text-ink lg:col-start-5 lg:col-end-12">
+              <p
+                data-reveal
+                className="col-span-full m-0 max-w-[34ch] text-l-display font-medium leading-[1.15] tracking-[-0.02em] text-ink lg:col-start-5 lg:col-end-12"
+              >
                 {caseStudy.idea}
               </p>
             </section>
@@ -197,10 +207,12 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           {/* Craft details */}
           <section
             aria-labelledby="craft-heading"
+            data-reveal-group
             className="nw-grid gap-y-12 border-t border-line py-tight sm:py-normal"
           >
             <h2
               id="craft-heading"
+              data-reveal
               className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
             >
               Craft
@@ -215,7 +227,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                     : undefined;
 
                 return (
-                  <div key={item.title} className="space-y-6">
+                  <div key={item.title} data-reveal className="space-y-6">
                     <div className="max-w-[60ch] space-y-3">
                       <h3 className="m-0 text-m-display font-medium leading-[1.3] tracking-[-0.01em] text-ink">
                         {item.title}
@@ -253,24 +265,33 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           {/* Outcome & metrics */}
           <section
             aria-labelledby="outcome-heading"
+            data-reveal-group
             className="nw-grid gap-y-6 border-t border-line py-tight sm:py-normal"
           >
             <h2
               id="outcome-heading"
+              data-reveal
               className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
             >
               Outcome
             </h2>
 
             <div className="col-span-full space-y-10 lg:col-start-5 lg:col-end-13">
-              <p className="m-0 max-w-[60ch] text-body leading-[1.6] text-ink">
+              <p data-reveal className="m-0 max-w-[60ch] text-body leading-[1.6] text-ink">
                 {caseStudy.outcome}
               </p>
 
               {project.metrics?.length ? (
-                <dl className="m-0 grid grid-cols-1 gap-x-gutter gap-y-6 sm:grid-cols-3">
+                <dl
+                  data-reveal-group
+                  className="m-0 grid grid-cols-1 gap-x-gutter gap-y-6 sm:grid-cols-3"
+                >
                   {project.metrics.map((metric) => (
-                    <div key={metric.label} className="flex flex-col-reverse border-t border-line pt-4">
+                    <div
+                      key={metric.label}
+                      data-reveal
+                      className="flex flex-col-reverse border-t border-line pt-4"
+                    >
                       <dt className="mt-2 text-s text-muted">{metric.label}</dt>
                       <dd className="m-0 text-l-display font-semibold leading-[1] tracking-[-0.03em] text-ink tabular-nums">
                         {metric.value}

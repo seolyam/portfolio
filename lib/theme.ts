@@ -1,13 +1,14 @@
 export type Theme = "day" | "night";
 
 export const THEME_STORAGE_KEY = "nw-theme";
+export const INTRO_SEEN_KEY = "nw-seen";
 const EVENT = "nw-theme-change";
 
 /**
- * Inlined in <head>: applies stored theme if present, else prefers-color-scheme,
- * else day, before first paint so there is no theme flash.
+ * Inlined in <head>: applies theme before first paint (stored -> prefers-color-scheme -> day),
+ * marks home perch state, and sets html.intro on first visit to '/' when motion is allowed.
  */
-export const themeScript = `(()=>{try{const s=localStorage.getItem("${THEME_STORAGE_KEY}");const t=s==="day"||s==="night"?s:matchMedia("(prefers-color-scheme: dark)").matches?"night":"day";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="day"}})()`;
+export const themeScript = `(()=>{const d=document.documentElement;d.classList.add("js");try{const s=localStorage.getItem("${THEME_STORAGE_KEY}");const t=s==="day"||s==="night"?s:matchMedia("(prefers-color-scheme: dark)").matches?"night":"day";d.dataset.theme=t}catch(e){d.dataset.theme="day"}try{const p=location.pathname;if(p==="/"||p===""){d.dataset.perch="hero";const red=matchMedia("(prefers-reduced-motion: reduce)").matches;if(!red&&!sessionStorage.getItem("${INTRO_SEEN_KEY}")){d.classList.add("intro")}}}catch(e){}})()`;
 
 export function getTheme(): Theme {
   if (typeof document === "undefined") return "day";

@@ -17,14 +17,16 @@ export function SiteHeader() {
       >
         Skip to content
       </a>
-      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between border-b border-line bg-ground/95 px-gutter py-[calc(var(--gutter)*0.5)] backdrop-blur-xs transition-[background-color,border-color] duration-[var(--d-slow)] ease-inout-watch">
+      <header className="site-header fixed inset-x-0 top-0 z-20 flex items-center justify-between px-gutter py-[calc(var(--gutter)*0.5)]">
         <Link
           href="/"
           aria-label="Lhiam Lingco, home"
           className="nw-link inline-flex min-h-11 items-center gap-[14px] text-ink"
         >
-          <OwlMark className="h-auto w-[44px] shrink-0" />
-          <span className="hidden text-xs-floor font-[560] uppercase tracking-[0.32em] sm:inline">
+          <span className="block w-[44px] shrink-0" data-owl-slot="header">
+            <OwlMark className="h-auto w-full" ssrSlot="header" />
+          </span>
+          <span className="site-header-wm hidden text-xs-floor font-[560] uppercase tracking-[0.32em] sm:inline">
             LHIAM LINGCO
           </span>
         </Link>

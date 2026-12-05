@@ -10,8 +10,8 @@ export function Hero() {
   return (
     <section className="nw-grid hero-section" aria-labelledby="hero-name">
       <h1 id="hero-name" className="hero-name">
-        <span className="hero-slot" aria-hidden="true">
-          <OwlMark className="h-auto w-full" />
+        <span className="hero-slot" data-owl-slot="hero" aria-hidden="true">
+          <OwlMark className="h-auto w-full" ssrSlot="hero" />
         </span>
         <span className="hero-l1 block">Lhiam </span>
         <span className="hero-l2 block">Lingco</span>

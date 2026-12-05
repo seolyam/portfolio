@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { OwlMark } from "@/components/owl-mark";
+import { NotFoundOwl } from "@/components/not-found-owl";
 
 export const metadata: Metadata = {
   title: "Illegal move",
@@ -15,11 +15,7 @@ export default function NotFound() {
         className="nw-grid min-h-[calc(100svh-5rem)] content-center gap-y-8 pt-28 pb-16"
       >
         <div className="col-span-full lg:col-start-5 lg:col-end-11">
-          <OwlMark
-            closed
-            title="Lhiam Lingco owl mark with eyes closed"
-            className="h-auto w-[clamp(140px,22vw,240px)]"
-          />
+          <NotFoundOwl className="h-auto w-[clamp(140px,22vw,240px)]" />
           <h1 className="mt-10 mb-0 text-xl-display font-semibold leading-[0.95] tracking-[-0.035em] text-ink">
             Illegal move.
           </h1>

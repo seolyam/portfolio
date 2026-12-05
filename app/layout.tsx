@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { OwlStage } from "@/components/owl-stage";
+import { PageTransition } from "@/components/page-transition";
+import { RevealObserver } from "@/components/reveal-observer";
 import { SiteHeader } from "@/components/site-header";
 import { links, site } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
@@ -83,6 +86,9 @@ export default function RootLayout({
       <body className="min-h-dvh bg-ground font-sans text-ink antialiased">
         <SiteHeader />
         {children}
+        <PageTransition />
+        <OwlStage />
+        <RevealObserver />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

@@ -7,14 +7,16 @@ export function Record() {
     <section aria-labelledby="record-title" className="nw-grid gap-y-8 py-tight">
       <h2
         id="record-title"
+        data-reveal
         className="col-span-full m-0 text-s font-medium uppercase tracking-[0.32em] text-ink"
       >
         Record
       </h2>
-      <ol className="col-span-full m-0 list-none p-0">
+      <ol data-reveal-group className="col-span-full m-0 list-none p-0">
         {experience.map((entry) => (
           <li
             key={entry.title + entry.org}
+            data-reveal
             className="nw-grid border-t border-line py-6 !px-0 gap-y-2"
           >
             <p className="col-span-full m-0 font-mono text-xs-floor tracking-[0.02em] text-muted lg:col-span-3">
@@ -27,7 +29,7 @@ export function Record() {
             </div>
           </li>
         ))}
-        <li className="nw-grid border-y border-line py-6 !px-0 gap-y-2">
+        <li data-reveal className="nw-grid border-y border-line py-6 !px-0 gap-y-2">
           <p className="col-span-full m-0 font-mono text-xs-floor tracking-[0.02em] text-muted lg:col-span-3">
             {degree.period}
           </p>

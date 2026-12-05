@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WorkPeek } from "@/components/home/work-peek";
 import { getAlsoProjects, getSelectedProjects } from "@/lib/work";
 
 export function WorkIndex() {
@@ -15,15 +16,23 @@ export function WorkIndex() {
     >
       <h2
         id="work-heading"
+        data-reveal
         className="col-span-3 m-0 mb-7 text-s font-medium uppercase tracking-[0.32em] text-ink sm:col-span-4 lg:col-span-8"
       >
         Selected work
       </h2>
-      <span className="col-span-1 justify-self-end self-start font-mono text-xs-floor tracking-[0.02em] text-muted tabular-nums sm:col-span-2 lg:col-span-4">
+      <span
+        data-reveal
+        className="col-span-1 justify-self-end self-start font-mono text-xs-floor tracking-[0.02em] text-muted tabular-nums sm:col-span-2 lg:col-span-4"
+      >
         ({selected.length})
       </span>
 
-      <ol className="col-span-full m-0 list-none border-t border-line p-0">
+      <ol
+        id="work-index-list"
+        data-reveal-group
+        className="col-span-full m-0 list-none border-t border-line p-0"
+      >
         {selected.map((project, index) => {
           const next = selected[index + 1];
           const isPairedWithNext = Boolean(project.pairedSlug && next?.slug === project.pairedSlug);
@@ -32,6 +41,8 @@ export function WorkIndex() {
           return (
             <li
               key={project.slug}
+              data-reveal
+              data-peek-src={project.cover?.src}
               className={`nw-wipe border-b ${
                 isPairedWithNext ? "border-b-transparent" : "border-b-line"
               }`}
@@ -59,7 +70,7 @@ export function WorkIndex() {
       </ol>
 
       {also && alsoRepo && alsoLabel ? (
-        <p className="col-span-full mt-5 mb-0 text-s text-muted">
+        <p data-reveal className="col-span-full mt-5 mb-0 text-s text-muted">
           Also:{" "}
           <a
             href={alsoRepo}
@@ -72,6 +83,8 @@ export function WorkIndex() {
           ({also.summary})
         </p>
       ) : null}
+
+      <WorkPeek listId="work-index-list" />
     </section>
   );
 }
