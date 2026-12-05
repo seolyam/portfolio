@@ -18,10 +18,12 @@ export type SubProject = {
 
 export type ProjectStatus = "Live" | "In development" | "Archived";
 
-/** A first-viewport capture of the live site, shown as a figure plate. */
+/** A capture of the work, shown as a figure plate. */
 export type Plate = {
   src: string;
   alt: string;
+  /** Short name for a slideshow's controls (e.g. "Wardrobe"); needed when there are several. */
+  label?: string;
 };
 
 export type Project = {
@@ -37,7 +39,8 @@ export type Project = {
   metrics?: Metric[];
   stack?: string[];
   featured?: boolean;
-  plate?: Plate;
+  /** One plate is a still figure; several play as a slideshow, the first as its cover. */
+  plates?: Plate[];
   subItems?: SubProject[];
 };
 
@@ -50,17 +53,27 @@ export const projects: Project[] = [
     repositoryUrl: "https://github.com/seolyam/artnme",
     liveUrl: "https://artnme.vercel.app",
     description: [
-      { text: "Engineered a full-stack order management system and public site for a local printing business, streamlining shop operations and customer quote requests." },
+      { text: "Engineered a full-stack order management system and public site for a local printing business: quotes, a live order board, payment ledger, staff roles, reports and customer tracking links." },
       { text: "\n\nDeveloped a 3D interactive apparel customizer utilizing " },
       { text: "React Three Fiber and Three.js", bold: true },
       { text: ", enabling users to upload graphics, configure colors, and export 360° designs." },
+      { text: "\n\nIntegrated " },
+      { text: "AI features with the AI SDK and Vercel AI Gateway", bold: true },
+      { text: ": staff paste a customer chat in English, Tagalog or Hiligaynon and get a prefilled order, web quotes are triaged into priced items, artwork is checked before print, and a read-only assistant answers questions over the shop's reports. The model extracts, code decides, staff approve: it never sets a price or writes to the database, and live evals track every change." },
     ],
-    stack: ["Next.js", "TypeScript", "Supabase", "Drizzle ORM", "Three.js"],
+    metrics: [
+      { value: "44", label: "eval chats, 3 languages" },
+      { value: "100%", label: "products and quantities right" },
+      { value: "0", label: "prices changed by injection" },
+    ],
+    stack: ["Next.js", "TypeScript", "Supabase", "Drizzle ORM", "Three.js", "AI SDK", "Playwright"],
     featured: true,
-    plate: {
-      src: "/images/artnme-plate.jpg",
-      alt: "The Art N Me homepage: a digital print studio hero beside a jersey proof.",
-    },
+    plates: [
+      {
+        src: "/images/artnme-plate.jpg",
+        alt: "The Art N Me homepage: a digital print studio hero beside a jersey proof.",
+      },
+    ],
   },
   {
     title: "Eclipse",
@@ -76,12 +89,72 @@ export const projects: Project[] = [
       { text: "900+ member Discord", bold: true },
       { text: "." },
       { text: "\n\nShipped per-zone world styling, fixed Direct3D 9 and ImGui rendering bugs, built Python reverse-engineering tooling that checks every client address against the game binary, and removed 213 unused functions through linker analysis." },
+      { text: "\n\nRebuilt the in-game text renderer to match the original client, with combat text verified against it over " },
+      { text: "31,869 frames, bit for bit", bold: true },
+      { text: "; added a ten-slot cosmetics system that other players can see; and wrote the overlay's half of the sync with Eclipse Web." },
     ],
     metrics: [
       { value: "1,000+", label: "concurrent users" },
       { value: "900+", label: "Discord members" },
+      { value: "160+", label: "commits" },
     ],
     stack: ["C++", "Python", "Direct3D 9", "ImGui"],
+    plates: [
+      {
+        src: "/images/eclipse-wardrobe.jpg",
+        alt: "The Eclipse overlay's Wardrobe: slot buttons around a character preview and a grid of head appearances, 2,687 for that slot.",
+        label: "Wardrobe",
+      },
+      {
+        src: "/images/eclipse-loadout.jpg",
+        alt: "The Eclipse Loadout page: saved looks on the left, a Showcase and Share bar, and the current look on a character stage.",
+        label: "Loadout",
+      },
+      {
+        src: "/images/eclipse-spells.jpg",
+        alt: "The Eclipse Spells page: Blizzard set to look like Emberfall, with spell visuals and colours listed to choose from.",
+        label: "Spells",
+      },
+    ],
+  },
+  {
+    title: "Eclipse Web",
+    logoSrc: "/images/eclipse.png",
+    role: "Creator",
+    status: "Live",
+    repositoryUrl: "https://github.com/seolyam/eclipse-web",
+    liveUrl: "https://eclipsewow.vercel.app",
+    description: [
+      { text: "The official website for Eclipse, built from the first commit: a community Wardrobe and Showcase for sharing looks, and a " },
+      { text: "3D dressing room", bold: true },
+      { text: " that renders game items on a character in Three.js." },
+      { text: "\n\nA linked game " },
+      { text: "syncs both ways", bold: true },
+      { text: " with the site: saved loadouts back up to Your sets, any look can be sent to the game, and pictures taken in the in-game studio arrive on their set ready to publish. A Discord bot posts each new look and answers /look and /wardrobe." },
+    ],
+    stack: ["Next.js", "TypeScript", "Supabase", "Three.js", "Vitest"],
+    plates: [
+      {
+        src: "/images/eclipse-web-home.jpg",
+        alt: "The Eclipse Web homepage: \"A wardrobe for World of Warcraft\" over game artwork, with Download and Community Gallery buttons.",
+        label: "Home",
+      },
+      {
+        src: "/images/eclipse-web-gallery.jpg",
+        alt: "The Community Gallery: player-published looks as cards with in-game pictures, filters for class, race and armor, and Copy code buttons.",
+        label: "Gallery",
+      },
+      {
+        src: "/images/eclipse-web-dressing-room.jpg",
+        alt: "The Dressing room: a 3D character holding two flaming greatswords between two columns of equipment slots, each naming its item.",
+        label: "Dressing room",
+      },
+      {
+        src: "/images/eclipse-web-mounts.jpg",
+        alt: "The Mounts page: a searchable grid of 638 animated mounts, filterable by flying and ground.",
+        label: "Mounts",
+      },
+    ],
   },
   {
     title: "Transmorpher Suite",

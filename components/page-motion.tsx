@@ -1,7 +1,7 @@
 "use client";
 
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { checker } from "@/lib/motion";
+import { checker, formatFigure, parseFigure } from "@/lib/motion";
 
 /**
  * Page choreography. The page reads as one game, so every entrance is a chess action,
@@ -12,6 +12,9 @@ import { checker } from "@/lib/motion";
  *   data-motion="items"   each cell is a square a move just landed on: it lights with the
  *                         last-move highlight while its contents are set down
  *   data-motion="place"   a single block, set down
+ *   data-motion="plate"   a figure feeds out of its frame like a print, then drifts
+ *                         inside it as the page scrolls
+ *   data-count            a metric counts up to its value
  *   data-crosshair        registration marks turn into place as a section closes
  *
  * The hairline frame itself never moves.
@@ -114,6 +117,77 @@ function setDown(targets: Element[], delay: number) {
   });
 }
 
+/**
+ * The print feeds up out of its frame while the picture settles from a slight zoom; after
+ * that it drifts against the scroll, a few percent, inside the frame's crop.
+ */
+function revealPlate(frame: HTMLElement, hold: () => number) {
+  const print = frame.querySelector<HTMLElement>("[data-plate-inner]");
+  if (!print) return;
+  gsap.set(frame, { clipPath: "inset(100% 0% 0% 0%)" });
+  gsap.set(print, { scale: 1.16 });
+  ScrollTrigger.create({
+    trigger: frame,
+    start: "top 88%",
+    once: true,
+    onEnter: () => {
+      const delay = hold() + 0.1;
+      gsap.to(frame, {
+        clipPath: "inset(0% 0% 0% 0%)",
+        duration: 1.2,
+        ease: "expo.inOut",
+        delay,
+        clearProps: "clipPath",
+      });
+      gsap.to(print, { scale: 1, duration: 1.8, delay });
+    },
+  });
+  gsap.fromTo(
+    print,
+    { yPercent: -4 },
+    {
+      yPercent: 4,
+      ease: "none",
+      scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: true },
+    },
+  );
+}
+
+/**
+ * Counts a metric up from zero in its own style ("17.5M+" passes 3.1M+). The width is held
+ * at the final value's, so the row doesn't reflow while the digits run.
+ */
+function countUp(el: HTMLElement, hold: () => number) {
+  const final = el.textContent ?? "";
+  const figure = parseFigure(final);
+  if (!figure || figure.to === 0) return () => {};
+  gsap.set(el, { display: "inline-block", minWidth: el.getBoundingClientRect().width });
+  el.textContent = formatFigure(0, figure);
+  const count = { n: 0 };
+  ScrollTrigger.create({
+    trigger: el,
+    start: START,
+    once: true,
+    onEnter: () =>
+      gsap.to(count, {
+        n: figure.to,
+        duration: 1.6,
+        ease: "power3.out",
+        delay: hold() + 0.25,
+        onUpdate: () => {
+          el.textContent = formatFigure(count.n, figure);
+        },
+        onComplete: () => {
+          el.textContent = final;
+        },
+      }),
+  });
+  // Text isn't a tween GSAP can revert, so put the value back by hand.
+  return () => {
+    el.textContent = final;
+  };
+}
+
 /** The squares a move lands on light up, as on any board's last move, then fade. */
 function highlight(cells: Element[], delay: number) {
   for (const cell of cells) {
@@ -170,6 +244,9 @@ export function PageMotion() {
         },
       });
 
+      for (const frame of all('[data-motion="plate"]')) revealPlate(frame, hold);
+      const restore = all("[data-count]").map((el) => countUp(el, hold));
+
       const marks = all("[data-crosshair]");
       gsap.set(marks, { autoAlpha: 0, rotate: -90, scale: 0.4 });
       ScrollTrigger.batch(marks, {
@@ -186,6 +263,8 @@ export function PageMotion() {
             clearProps: "opacity,visibility,transform",
           }),
       });
+
+      return () => restore.forEach((fn) => fn());
     });
 
     // From here GSAP owns the board; the CSS fallback that would lift it steps aside.

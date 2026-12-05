@@ -30,7 +30,7 @@ export const experience: Entry[] = [
     period: "Jul 2022 – Present",
     points: [
       "QA testing and feature work on Umamin, an anonymous messaging platform with 3M+ users, alongside its founders.",
-      "Co-maintainer of Eclipse, a C++ cosmetic overlay for World of Warcraft 3.3.5a with 1,000+ concurrent players.",
+      "Co-maintainer of Eclipse, a C++ cosmetic overlay for World of Warcraft 3.3.5a with 1,000+ concurrent players, and creator of Eclipse Web, its official site with a 3D dressing room and two-way game sync.",
       "Transmorpher: merged loadout import/export and the v1.1.9 release (performance improvements, legacy cleanup); Skua: a merged C# automation script.",
     ],
   },

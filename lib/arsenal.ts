@@ -12,21 +12,21 @@ export const arsenal = [
   },
   {
     title: "Backend & data",
-    summary: "Schemas, queries and OAuth sign-in behind the interface.",
+    summary: "Schemas, queries, auth and game-to-web sync behind the interface.",
     items: ["Node.js", "PostgreSQL / Supabase", "SQL", "Drizzle ORM", "Turso"],
-    proof: ["Art N Me", "Transmorpher Hub"],
+    proof: ["Art N Me", "Eclipse Web", "Transmorpher Hub"],
   },
   {
-    title: "Quality",
-    summary: "Unit and end-to-end tests, and QA on a platform with 3M users.",
-    items: ["Vitest", "Playwright", "QA testing"],
-    proof: ["Umamin", "Art N Me"],
+    title: "AI",
+    summary: "The model extracts, code decides, staff approve. Structured output, guardrails and live evals.",
+    items: ["AI SDK", "Vercel AI Gateway", "Gemini", "Zod schemas", "LLM evals"],
+    proof: ["Art N Me"],
   },
   {
     title: "3D",
-    summary: "Real-time 3D in the browser, from graphic upload to 360° export.",
+    summary: "Real-time 3D in the browser, from a 360° apparel customizer to game items on a character.",
     items: ["Three.js", "React Three Fiber"],
-    proof: ["Art N Me"],
+    proof: ["Art N Me", "Eclipse Web"],
   },
   {
     title: "Game clients",
@@ -35,9 +35,9 @@ export const arsenal = [
     proof: ["Eclipse", "Transmorpher", "Skua"],
   },
   {
-    title: "Delivery",
-    summary: "Version control, CI and hosting, from first commit to production.",
-    items: ["Git", "GitHub Actions", "Vercel", "Railway"],
-    proof: ["Art N Me", "GDGOC Event Platform", "Transmorpher Hub"],
+    title: "Quality & delivery",
+    summary: "Unit, end-to-end and model tests, QA at 3M users, and CI from first commit to production.",
+    items: ["Vitest", "Playwright", "QA testing", "Git", "GitHub Actions", "Vercel", "Railway"],
+    proof: ["Umamin", "Art N Me", "GDGOC Event Platform"],
   },
 ];

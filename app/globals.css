@@ -103,8 +103,21 @@
     transform 900ms var(--ease-standard);
 }
 
+/* A slideshow's outgoing picture, cut into squares (components/plate-gallery.tsx). */
+.plate-tiles {
+  pointer-events: none;
+  transition: transform 900ms var(--ease-standard);
+}
+
+.plate-tile {
+  position: absolute;
+  background-repeat: no-repeat;
+  transition: filter 700ms var(--ease-standard);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .plate img {
+  .plate img,
+  .plate-tile {
     filter: grayscale(1) sepia(0.12) contrast(1.04);
   }
 
@@ -113,10 +126,38 @@
     filter: none;
     transform: scale(1.015);
   }
+
+  /* The squares zoom as one with the picture beneath, so the cut stays registered. */
+  .dossier:is(:hover, :focus-within) .plate-tiles {
+    transform: scale(1.015);
+  }
+
+  .dossier:is(:hover, :focus-within) .plate-tile {
+    filter: none;
+  }
 }
 
-[data-theme="night"] .plate img {
+[data-theme="night"] .plate :is(img, .plate-tile) {
   opacity: 0.9;
+}
+
+/* The active figure's hairline fills while it holds; when it ends the slideshow turns. */
+.plate-progress {
+  transform-origin: left;
+  animation: plate-progress linear forwards;
+}
+
+.plate-gallery:is([data-paused], :hover, :has(:focus-visible)) .plate-progress {
+  animation-play-state: paused;
+}
+
+@keyframes plate-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* Tactical dossier: stone shift, crimson edge, staggered metadata */
@@ -284,6 +325,7 @@
     visibility: visible !important;
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
   }
 }
 

@@ -20,8 +20,8 @@ export function SelectedMoves() {
           Selected moves
         </h2>
         <p data-motion="place" className="mt-4 max-w-xl text-pretty text-ink-muted">
-          Four live systems I built or helped ship, from a 3D apparel customizer to an anonymous
-          messaging platform with 2.6 million users.
+          Live systems I built or helped ship, from an AI-assisted print shop with a 3D customizer
+          to an anonymous messaging platform with 3 million users.
         </p>
       </div>
 

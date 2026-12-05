@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import type { Metric, Plate, Project, TextSegment } from "@/lib/projects";
+import { PlateGallery } from "./plate-gallery";
 import { PAD_X } from "./primitives/spacing";
 
 export function OutLink({
@@ -56,6 +57,7 @@ function Description({ segments }: { segments: TextSegment[] }) {
   );
 }
 
+/** The figure counts up on entrance (page-motion); readers get the final value straight away. */
 function Metrics({ metrics }: { metrics: Metric[] }) {
   return (
     <dl className="flex flex-wrap gap-x-10 gap-y-4">
@@ -65,7 +67,10 @@ function Metrics({ metrics }: { metrics: Metric[] }) {
             {metric.label}
           </dt>
           <dd className="font-serif text-4xl leading-none tracking-[-0.02em] text-ink">
-            {metric.value}
+            <span aria-hidden data-count>
+              {metric.value}
+            </span>
+            <span className="sr-only">{metric.value}</span>
           </dd>
         </div>
       ))}
@@ -118,18 +123,26 @@ function Title({ project, featured }: { project: Project; featured?: boolean }) 
   );
 }
 
-/** The live site as a printed figure: in ink until the dossier is engaged, then in colour. */
+/**
+ * The work as a printed figure: in ink until the dossier is engaged, then in colour.
+ * page-motion feeds it out of its frame on entrance and drifts the print as the page scrolls.
+ */
 function PlateFigure({ plate, index, liveUrl }: { plate: Plate; index: string; liveUrl?: string }) {
   return (
     <figure>
-      <div className="plate relative aspect-[16/9] overflow-hidden border border-hairline bg-stone">
-        <Image
-          src={plate.src}
-          alt={plate.alt}
-          fill
-          sizes="(min-width: 1200px) 1070px, calc(100vw - 6rem)"
-          className="object-cover object-top"
-        />
+      <div
+        data-motion="plate"
+        className="plate relative aspect-[16/9] overflow-hidden border border-hairline bg-stone"
+      >
+        <div data-plate-inner className="absolute inset-x-0 -inset-y-[5%]">
+          <Image
+            src={plate.src}
+            alt={plate.alt}
+            fill
+            sizes="(min-width: 1200px) 1070px, calc(100vw - 6rem)"
+            className="object-cover object-top"
+          />
+        </div>
       </div>
       <figcaption className="mt-3 flex justify-between gap-6 font-mono text-[11px] tracking-[0.06em] text-ink-muted">
         <span>Fig. {index}</span>
@@ -137,6 +150,16 @@ function PlateFigure({ plate, index, liveUrl }: { plate: Plate; index: string; l
       </figcaption>
     </figure>
   );
+}
+
+/** One plate stands as a figure; several play as a slideshow. */
+function Plates({ project, index }: { project: Project; index: string }) {
+  const plates = project.plates ?? [];
+  if (plates.length === 0) return null;
+  if (plates.length === 1) {
+    return <PlateFigure plate={plates[0]} index={index} liveUrl={project.liveUrl} />;
+  }
+  return <PlateGallery plates={plates} index={index} title={project.title} />;
 }
 
 function SourceLinks({
@@ -183,9 +206,7 @@ export function ProjectDossier({ project, index }: { project: Project; index: st
             </div>
           </div>
         </div>
-        {project.plate && (
-          <PlateFigure plate={project.plate} index={index} liveUrl={project.liveUrl} />
-        )}
+        <Plates project={project} index={index} />
       </article>
     );
   }
@@ -194,6 +215,7 @@ export function ProjectDossier({ project, index }: { project: Project; index: st
     <article className={`dossier flex flex-col gap-8 py-10 sm:py-12 ${PAD_X}`}>
       <Dossier project={project} index={index} />
       <Title project={project} />
+      <Plates project={project} index={index} />
       {project.description && <Description segments={project.description} />}
       {project.metrics && <Metrics metrics={project.metrics} />}
 

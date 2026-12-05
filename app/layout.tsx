@@ -33,6 +33,8 @@ export const metadata: Metadata = {
     "Next.js",
     "TypeScript",
     "Supabase",
+    "AI SDK",
+    "Three.js",
     "portfolio",
   ],
   openGraph: {

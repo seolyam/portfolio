@@ -29,12 +29,13 @@ const RETRACT_MS = 1100;
 const HINT_AFTER = 2;
 const ARROWS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 };
 
-/** Hairline sigil in board space (8×8): two wings, an axis, a seal. */
+/**
+ * Hairline Geass sigil in board space (8×8), outlined as two mirrored halves.
+ * Each starts at the bottom point so both wings draw outward together.
+ */
 const SIGIL = [
-  "M1 2.9 L4 5.6 L7 2.9",
-  "M2.3 3 L4 4.6 L5.7 3",
-  "M4 1.6 V4",
-  "M4 5.6 L4.5 6.3 L4 7 L3.5 6.3 Z",
+  "M4 5.45 L3.02 4.48 L2.95 4.16 Q1.4 4.05 1 2.5 Q1.7 3.72 3.4 3.8 L3.48 4.12 L4 4.58",
+  "M4 5.45 L4.98 4.48 L5.05 4.16 Q6.6 4.05 7 2.5 Q6.3 3.72 4.6 3.8 L4.52 4.12 L4 4.58",
 ];
 /** In board units (1 = one square), so the pathLength-based draw stays solid; ≈1px at 24rem. */
 const SIGIL_STROKE = 0.022;
@@ -68,7 +69,7 @@ function mateSequence() {
     .fromTo(
       "[data-sigil] path",
       { strokeDashoffset: 1 },
-      { strokeDashoffset: 0, duration: 0.9, stagger: 0.11 },
+      { strokeDashoffset: 0, duration: 0.9 },
       0.11,
     )
     .from("[data-mated]", { opacity: 0, scale: 1.3, duration: 0.5 }, 0.4)
