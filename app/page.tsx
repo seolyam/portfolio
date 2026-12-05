@@ -1,22 +1,21 @@
-import { projects } from "@/lib/projects";
-import { site } from "@/lib/site";
+import { Hero } from "@/components/home/hero";
+import { NumbersBand } from "@/components/home/numbers-band";
+import { Record } from "@/components/home/record";
+import { Statement } from "@/components/home/statement";
+import { WorkIndex } from "@/components/home/work-index";
+import { SiteFooter } from "@/components/site-footer";
 
 export default function Home() {
-  const selectedProjects = projects.filter((project) => project.listing === "selected");
-
   return (
-    <main id="main">
-      <h1>{site.name}</h1>
-      <p>{site.role}</p>
-      <ol>
-        {selectedProjects.map((project) => (
-          <li key={project.slug}>
-            <h2>{project.title}</h2>
-            <p>{project.role}</p>
-            <p>{project.summary}</p>
-          </li>
-        ))}
-      </ol>
-    </main>
+    <>
+      <main id="main">
+        <Hero />
+        <NumbersBand />
+        <WorkIndex />
+        <Statement />
+        <Record />
+      </main>
+      <SiteFooter id="contact" />
+    </>
   );
 }

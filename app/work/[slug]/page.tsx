@@ -1,0 +1,317 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SiteFooter } from "@/components/site-footer";
+import {
+  clampDescription,
+  getSelectedProjectBySlug,
+  getSelectedProjects,
+  resolveNextCaseStudy,
+} from "@/lib/work";
+
+type CaseStudyPageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getSelectedProjects().map((project) => ({ slug: project.slug }));
+}
+
+export async function generateMetadata({ params }: CaseStudyPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const project = getSelectedProjectBySlug(slug);
+  if (!project) return {};
+
+  const description = clampDescription(
+    project.caseStudy ? `${project.summary}. ${project.caseStudy.outcome}` : project.summary,
+  );
+  const images = project.cover
+    ? [{ url: project.cover.src, alt: project.cover.alt }]
+    : undefined;
+
+  return {
+    title: project.title,
+    description,
+    alternates: { canonical: `/work/${project.slug}` },
+    openGraph: {
+      title: project.title,
+      description,
+      url: `/work/${project.slug}`,
+      type: "article",
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: project.title,
+      description,
+      images: project.cover ? [project.cover.src] : undefined,
+    },
+  };
+}
+
+export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
+  const { slug } = await params;
+  const project = getSelectedProjectBySlug(slug);
+  if (!project || !project.caseStudy) notFound();
+
+  const { caseStudy } = project;
+  const nextStudy = resolveNextCaseStudy(project.slug);
+  const externalLinks = [
+    project.liveUrl ? { label: "Live", href: project.liveUrl } : null,
+    project.repositoryUrl ? { label: "Source", href: project.repositoryUrl } : null,
+    project.communityUrl ? { label: "Community", href: project.communityUrl } : null,
+  ].filter((item): item is { label: string; href: string } => item !== null);
+
+  return (
+    <>
+      <main id="main" className="pt-28 sm:pt-36">
+        <article>
+          {/* Header block */}
+          <header className="nw-grid gap-y-6 pb-10 sm:pb-14">
+            <div className="col-span-full">
+              <Link
+                href="/#work"
+                className="nw-link min-h-11 font-mono text-xs-floor uppercase tracking-[0.06em] text-muted"
+              >
+                &#x2190;&nbsp;Selected work
+              </Link>
+            </div>
+
+            <div className="col-span-full lg:col-span-10">
+              <h1 className="m-0 text-xl-display font-semibold leading-[0.95] tracking-[-0.035em] text-ink">
+                {project.title}
+              </h1>
+              <p className="mt-5 mb-0 max-w-[46ch] text-m-display leading-[1.35] tracking-[-0.01em] text-muted">
+                {project.summary}
+              </p>
+            </div>
+
+            {project.credit ? (
+              <p className="col-span-full m-0 border-l-2 border-accent-text pl-4 text-s leading-[1.5] text-ink lg:col-span-8">
+                {project.credit}
+              </p>
+            ) : null}
+
+            {/* Meta row */}
+            <dl className="col-span-full m-0 mt-4 grid grid-cols-1 gap-x-gutter gap-y-6 border-t border-line pt-6 sm:grid-cols-3">
+              <div>
+                <dt className="font-mono text-xs-floor uppercase tracking-[0.06em] text-muted">
+                  Role
+                </dt>
+                <dd className="m-0 mt-1.5 text-s font-medium text-ink">
+                  {project.role} · {project.status}
+                </dd>
+              </div>
+
+              {project.stack?.length ? (
+                <div>
+                  <dt className="font-mono text-xs-floor uppercase tracking-[0.06em] text-muted">
+                    Stack
+                  </dt>
+                  <dd className="m-0 mt-1.5 text-s text-ink">{project.stack.join(", ")}</dd>
+                </div>
+              ) : null}
+
+              {externalLinks.length ? (
+                <div>
+                  <dt className="font-mono text-xs-floor uppercase tracking-[0.06em] text-muted">
+                    Links
+                  </dt>
+                  <dd className="m-0 mt-0.5 flex flex-wrap items-center gap-x-5 gap-y-1">
+                    {externalLinks.map((link) => (
+                      <a
+                        key={link.label}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="nw-inline-link min-h-11 py-2 text-s font-medium text-ink"
+                      >
+                        {link.label}&nbsp;&#x2197;
+                      </a>
+                    ))}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          </header>
+
+          {/* Cover plate (16:10) */}
+          {project.cover ? (
+            <section aria-label={`${project.title} preview`} className="nw-grid pb-tight sm:pb-normal">
+              <figure className="col-span-full m-0">
+                <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink/5">
+                  <Image
+                    src={project.cover.src}
+                    alt={project.cover.alt}
+                    fill
+                    priority
+                    sizes="(max-width: 639px) calc(100vw - 32px), calc(100vw - 64px)"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">
+                  {project.cover.alt}
+                </figcaption>
+              </figure>
+            </section>
+          ) : null}
+
+          {/* Context & role */}
+          <section
+            aria-labelledby="context-heading"
+            className="nw-grid gap-y-4 border-t border-line py-tight"
+          >
+            <h2
+              id="context-heading"
+              className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+            >
+              Context
+            </h2>
+            <div className="col-span-full max-w-[60ch] space-y-5 lg:col-start-5 lg:col-end-12">
+              <p className="m-0 text-body leading-[1.6] text-ink">{caseStudy.context}</p>
+              <p className="m-0 text-body leading-[1.6] text-muted">{caseStudy.role}</p>
+            </div>
+          </section>
+
+          {/* The idea (omitted when absent, e.g. Umamin) */}
+          {caseStudy.idea ? (
+            <section
+              aria-labelledby="idea-heading"
+              className="nw-grid gap-y-4 border-t border-line py-tight sm:py-normal"
+            >
+              <h2
+                id="idea-heading"
+                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+              >
+                The idea
+              </h2>
+              <p className="col-span-full m-0 max-w-[34ch] text-l-display font-medium leading-[1.15] tracking-[-0.02em] text-ink lg:col-start-5 lg:col-end-12">
+                {caseStudy.idea}
+              </p>
+            </section>
+          ) : null}
+
+          {/* Craft details */}
+          <section
+            aria-labelledby="craft-heading"
+            className="nw-grid gap-y-12 border-t border-line py-tight sm:py-normal"
+          >
+            <h2
+              id="craft-heading"
+              className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+            >
+              Craft
+            </h2>
+
+            <div className="col-span-full space-y-14 lg:col-start-5 lg:col-end-13">
+              {caseStudy.craft.map((item) => {
+                const plate =
+                  item.plate !== undefined &&
+                  project.plates?.[item.plate]?.src !== project.cover?.src
+                    ? project.plates?.[item.plate]
+                    : undefined;
+
+                return (
+                  <div key={item.title} className="space-y-6">
+                    <div className="max-w-[60ch] space-y-3">
+                      <h3 className="m-0 text-m-display font-medium leading-[1.3] tracking-[-0.01em] text-ink">
+                        {item.title}
+                      </h3>
+                      <p className="m-0 text-body leading-[1.6] text-muted">{item.body}</p>
+                    </div>
+
+                    {plate ? (
+                      <figure className="m-0">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink/5">
+                          <Image
+                            src={plate.src}
+                            alt={plate.alt}
+                            fill
+                            sizes="(max-width: 1023px) calc(100vw - 32px), 66vw"
+                            className="object-cover object-top"
+                          />
+                        </div>
+                        <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">
+                          {plate.label ? (
+                            <span className="font-mono text-xs-floor uppercase tracking-[0.06em] text-ink">
+                              {plate.label} ·{" "}
+                            </span>
+                          ) : null}
+                          {plate.alt}
+                        </figcaption>
+                      </figure>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Outcome & metrics */}
+          <section
+            aria-labelledby="outcome-heading"
+            className="nw-grid gap-y-6 border-t border-line py-tight sm:py-normal"
+          >
+            <h2
+              id="outcome-heading"
+              className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+            >
+              Outcome
+            </h2>
+
+            <div className="col-span-full space-y-10 lg:col-start-5 lg:col-end-13">
+              <p className="m-0 max-w-[60ch] text-body leading-[1.6] text-ink">
+                {caseStudy.outcome}
+              </p>
+
+              {project.metrics?.length ? (
+                <dl className="m-0 grid grid-cols-1 gap-x-gutter gap-y-6 sm:grid-cols-3">
+                  {project.metrics.map((metric) => (
+                    <div key={metric.label} className="flex flex-col-reverse border-t border-line pt-4">
+                      <dt className="mt-2 text-s text-muted">{metric.label}</dt>
+                      <dd className="m-0 text-l-display font-semibold leading-[1] tracking-[-0.03em] text-ink tabular-nums">
+                        {metric.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+            </div>
+          </section>
+
+          {/* Next / paired project */}
+          {nextStudy ? (
+            <nav
+              aria-label={nextStudy.label}
+              className="nw-wipe border-t border-line"
+            >
+              <Link
+                href={`/work/${nextStudy.project.slug}`}
+                className="nw-grid items-end gap-y-4 py-tight sm:py-[calc(var(--gutter)*3)]"
+              >
+                <span className="col-span-full nw-wipe-muted font-mono text-xs-floor uppercase tracking-[0.06em] text-muted">
+                  {nextStudy.label}
+                </span>
+                <span className="col-span-full text-xl-display font-semibold leading-[0.95] tracking-[-0.035em] text-current lg:col-span-8">
+                  {nextStudy.project.shortTitle ?? nextStudy.project.title}
+                </span>
+                <span className="col-span-full flex items-baseline justify-between gap-4 lg:col-span-4 lg:justify-end">
+                  <span className="nw-wipe-muted text-s text-muted">
+                    {nextStudy.project.summary}
+                  </span>
+                  <span className="work-row-go text-m-display" aria-hidden="true">
+                    &#x2192;
+                  </span>
+                </span>
+              </Link>
+            </nav>
+          ) : null}
+        </article>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

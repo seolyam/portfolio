@@ -1,0 +1,65 @@
+import { CopyButton } from "@/components/copy-button";
+import { OwlMark } from "@/components/owl-mark";
+import { links, site } from "@/lib/site";
+
+export function SiteFooter({ id }: { id?: string }) {
+  return (
+    <footer
+      id={id}
+      className="flex min-h-[72svh] flex-col justify-between gap-16 border-t border-line py-tight sm:py-[calc(var(--gutter)*2.5)]"
+    >
+      <div className="nw-grid items-baseline gap-y-6">
+        <div className="col-span-full md:col-span-3 lg:col-span-5">
+          <h2 className="m-0 text-l-display font-medium leading-[1.1] tracking-[-0.02em] text-ink">
+            Let&rsquo;s talk.
+          </h2>
+        </div>
+
+        <div className="col-span-full flex flex-wrap items-center gap-4 md:col-span-3 md:justify-self-end lg:col-span-7">
+          <a
+            href={`mailto:${site.email}`}
+            className="nw-inline-link min-h-11 py-2 text-m-display font-medium tracking-[-0.01em] text-ink"
+          >
+            {site.email}
+          </a>
+          <CopyButton value={site.email} label="email address" />
+        </div>
+      </div>
+
+      <div className="nw-grid items-end">
+        <div className="col-span-full flex flex-wrap items-end justify-between gap-6">
+          <p
+            aria-hidden="true"
+            className="m-0 text-[clamp(2.5rem,0.9rem+8vw,9rem)] font-semibold uppercase leading-[0.86] tracking-[-0.05em] text-ink"
+          >
+            LHIAM LINGCO
+          </p>
+          <OwlMark className="h-auto w-[clamp(64px,9vw,148px)] shrink-0 pb-1" />
+        </div>
+      </div>
+
+      <div className="nw-grid">
+        <div className="col-span-full flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+          <ul className="m-0 flex list-none flex-wrap items-center gap-x-6 gap-y-1 p-0">
+            {links.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="nw-link min-h-11 px-1 text-s font-medium text-ink"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <p className="m-0 font-mono text-xs-floor uppercase tracking-[0.06em] text-muted tabular-nums">
+            &copy; 2026
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
