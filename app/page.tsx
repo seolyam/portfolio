@@ -1,30 +1,22 @@
-import { OpeningBoard } from "@/components/opening-board";
-import { PageMotion } from "@/components/page-motion";
-import { GridContainer } from "@/components/primitives/grid-container";
-import { Arsenal } from "@/components/sections/arsenal";
-import { Endgame } from "@/components/sections/endgame";
-import { Opening } from "@/components/sections/opening";
-import { Record } from "@/components/sections/record";
-import { SelectedMoves } from "@/components/sections/selected-moves";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { projects } from "@/lib/projects";
+import { site } from "@/lib/site";
 
 export default function Home() {
+  const selectedProjects = projects.filter((project) => project.listing === "selected");
+
   return (
-    <>
-      <SiteHeader />
-      <main id="main">
-        <GridContainer>
-          <Opening />
-          <Record />
-          <SelectedMoves />
-          <Arsenal />
-          <Endgame />
-        </GridContainer>
-      </main>
-      <SiteFooter />
-      <OpeningBoard />
-      <PageMotion />
-    </>
+    <main id="main">
+      <h1>{site.name}</h1>
+      <p>{site.role}</p>
+      <ol>
+        {selectedProjects.map((project) => (
+          <li key={project.slug}>
+            <h2>{project.title}</h2>
+            <p>{project.role}</p>
+            <p>{project.summary}</p>
+          </li>
+        ))}
+      </ol>
+    </main>
   );
 }

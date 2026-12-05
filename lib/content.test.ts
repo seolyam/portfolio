@@ -1,32 +1,98 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { arsenal } from "./arsenal";
 import { projects } from "./projects";
-import { experience } from "./record";
+import { education, experience } from "./record";
+import { links, principles, site } from "./site";
 
 const projectNames = projects.flatMap((p) => [p.title, ...(p.subItems ?? []).map((s) => s.title)]);
-const recordText = experience.flatMap((e) => e.points).join(" ");
+const selectedProjects = projects.filter((p) => p.listing === "selected");
+const URL_SAFE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const EN_OR_EM_DASH = /[\u2013\u2014]/;
 
-describe("arsenal", () => {
-  it("points every group at a project or record entry on this page", () => {
-    for (const group of arsenal) {
-      for (const name of group.proof) {
-        const onPage = projectNames.includes(name) || recordText.includes(name);
-        expect(onPage, `${group.title} → "${name}"`).toBe(true);
-      }
-    }
-  });
-
-  it("names AI tooling and proves it with Art N Me", () => {
-    const ai = arsenal.find((group) => group.items.includes("AI SDK"));
-    expect(ai?.proof).toContain("Art N Me");
-  });
-});
+function collectStrings(value: unknown, path = ""): Array<{ path: string; text: string }> {
+  if (typeof value === "string") return [{ path, text: value }];
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) => collectStrings(item, `${path}[${index}]`));
+  }
+  if (value && typeof value === "object") {
+    return Object.entries(value).flatMap(([key, val]) =>
+      collectStrings(val, path ? `${path}.${key}` : key),
+    );
+  }
+  return [];
+}
 
 describe("projects", () => {
   it("has unique titles, so React keys and anchors stay stable", () => {
     expect(new Set(projectNames).size).toBe(projectNames.length);
+  });
+
+  it("has unique, URL-safe slugs", () => {
+    const slugs = projects.map((p) => p.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const slug of slugs) {
+      expect(slug, slug).toMatch(URL_SAFE_SLUG);
+    }
+  });
+
+  it("orders selected projects and also-listed projects as specified", () => {
+    expect(selectedProjects.map((p) => p.slug)).toEqual([
+      "art-n-me",
+      "eclipse-web",
+      "eclipse",
+      "gdgoc-events",
+      "umamin",
+    ]);
+    expect(projects.filter((p) => p.listing === "also").map((p) => p.slug)).toEqual([
+      "transmorpher",
+    ]);
+  });
+
+  it("gives every selected project a summary, an existing cover image, and a case study", () => {
+    for (const project of selectedProjects) {
+      expect(project.summary.trim().length, `${project.slug} summary`).toBeGreaterThan(0);
+
+      expect(project.cover, `${project.slug} cover`).toBeDefined();
+      expect(
+        existsSync(join(process.cwd(), "public", project.cover!.src)),
+        `${project.slug} cover file ${project.cover!.src}`,
+      ).toBe(true);
+      expect(project.cover!.alt.length, `${project.slug} cover alt`).toBeGreaterThan(20);
+
+      expect(project.caseStudy, `${project.slug} caseStudy`).toBeDefined();
+      const cs = project.caseStudy!;
+      expect(cs.context.trim().length, `${project.slug} context`).toBeGreaterThan(0);
+      expect(cs.role.trim().length, `${project.slug} role`).toBeGreaterThan(0);
+      expect(cs.outcome.trim().length, `${project.slug} outcome`).toBeGreaterThan(0);
+      expect(cs.craft.length, `${project.slug} craft`).toBeGreaterThan(0);
+      for (const item of cs.craft) {
+        if (item.plate !== undefined) {
+          expect(project.plates?.[item.plate], `${project.slug} plate ${item.plate}`).toBeDefined();
+        }
+      }
+    }
+
+    const umamin = projects.find((p) => p.slug === "umamin");
+    expect(umamin?.caseStudy?.idea).toBeUndefined();
+    expect(umamin?.caseStudy?.craft.length).toBeLessThanOrEqual(2);
+  });
+
+  it("keeps pairedSlug symmetric across projects", () => {
+    const bySlug = new Map(projects.map((p) => [p.slug, p]));
+    const paired = projects.filter((p) => p.pairedSlug !== undefined);
+    expect(paired.length).toBeGreaterThan(0);
+    for (const project of paired) {
+      const partner = bySlug.get(project.pairedSlug!);
+      expect(partner, `${project.slug} -> ${project.pairedSlug}`).toBeDefined();
+      expect(partner?.slug).not.toBe(project.slug);
+      expect(partner?.pairedSlug, `${partner?.slug} back-link`).toBe(project.slug);
+    }
+  });
+
+  it("reports 5+ projects in GDGoC metrics", () => {
+    const gdgoc = projects.find((p) => p.slug === "gdgoc-events");
+    expect(gdgoc?.metrics?.some((m) => m.value === "5+")).toBe(true);
   });
 
   it("links only to https URLs", () => {
@@ -55,7 +121,7 @@ describe("projects", () => {
   it("labels each figure of a slideshow, so its controls can name them", () => {
     for (const project of projects.filter((p) => (p.plates?.length ?? 0) > 1)) {
       for (const plate of project.plates!) {
-        expect(plate.label, `${project.title} → ${plate.src}`).toBeTruthy();
+        expect(plate.label, `${project.title} -> ${plate.src}`).toBeTruthy();
       }
     }
   });
@@ -64,6 +130,29 @@ describe("projects", () => {
     for (const title of ["Eclipse", "Eclipse Web"]) {
       const project = projects.find((p) => p.title === title);
       expect(project?.plates?.length, title).toBeGreaterThan(1);
+    }
+  });
+});
+
+describe("copy hygiene", () => {
+  it("contains no en or em dashes in lib/projects.ts, lib/site.ts, or lib/record.ts", () => {
+    const strings = [
+      ...collectStrings(projects, "projects"),
+      ...collectStrings({ site, links, principles }, "site"),
+      ...collectStrings({ experience, education }, "record"),
+    ];
+    for (const entry of strings) {
+      expect(entry.text, entry.path).not.toMatch(EN_OR_EM_DASH);
+    }
+  });
+
+  it("does not mention the retired automation project anywhere in lib/", () => {
+    const libDir = join(process.cwd(), "lib");
+    const forbidden = new RegExp(`\\b${"S"}kua\\b`, "i");
+    for (const file of readdirSync(libDir)) {
+      if (!file.endsWith(".ts")) continue;
+      const content = readFileSync(join(libDir, file), "utf8");
+      expect(content, `lib/${file}`).not.toMatch(forbidden);
     }
   });
 });

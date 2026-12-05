@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { Newsreader } from "next/font/google";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import { Geist, Geist_Mono } from "next/font/google";
 import { motionScript } from "@/lib/motion";
 import { links, site } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
-const newsreader = Newsreader({
+const geistSans = Geist({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -71,7 +73,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${newsreader.variable} ${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <head>
         {process.env.NEXT_PUBLIC_FB_APP_ID && (
