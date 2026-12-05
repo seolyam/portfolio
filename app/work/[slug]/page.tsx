@@ -160,174 +160,165 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           ) : null}
 
           {/* Context & role */}
-          <section
-            aria-labelledby="context-heading"
-            data-reveal-group
-            className="nw-grid gap-y-4 border-t border-line py-tight"
-          >
-            <h2
-              id="context-heading"
-              data-reveal
-              className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
-            >
-              Context
-            </h2>
-            <div
-              data-reveal
-              className="col-span-full max-w-[60ch] space-y-5 lg:col-start-5 lg:col-end-12"
-            >
-              <p className="m-0 text-body leading-[1.6] text-ink">{caseStudy.context}</p>
-              <p className="m-0 text-body leading-[1.6] text-muted">{caseStudy.role}</p>
+          <section aria-labelledby="context-heading" data-reveal-group className="nw-grid">
+            <div className="col-span-full grid grid-cols-subgrid gap-y-4 border-t border-line py-tight">
+              <h2
+                id="context-heading"
+                data-reveal
+                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+              >
+                Context
+              </h2>
+              <div
+                data-reveal
+                className="col-span-full flex max-w-[60ch] flex-col gap-5 lg:col-start-5 lg:col-end-12"
+              >
+                <p className="m-0 text-body leading-[1.6] text-ink">{caseStudy.context}</p>
+                <p className="m-0 text-body leading-[1.6] text-muted">{caseStudy.role}</p>
+              </div>
             </div>
           </section>
 
           {/* The idea (omitted when absent, e.g. Umamin) */}
           {caseStudy.idea ? (
-            <section
-              aria-labelledby="idea-heading"
-              data-reveal-group
-              className="nw-grid gap-y-4 border-t border-line py-tight sm:py-normal"
-            >
-              <h2
-                id="idea-heading"
-                data-reveal
-                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
-              >
-                The idea
-              </h2>
-              <p
-                data-reveal
-                className="col-span-full m-0 max-w-[34ch] text-l-display font-medium leading-[1.15] tracking-[-0.02em] text-ink lg:col-start-5 lg:col-end-12"
-              >
-                {caseStudy.idea}
-              </p>
+            <section aria-labelledby="idea-heading" data-reveal-group className="nw-grid">
+              <div className="col-span-full grid grid-cols-subgrid gap-y-4 border-t border-line py-tight sm:py-normal">
+                <h2
+                  id="idea-heading"
+                  data-reveal
+                  className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+                >
+                  The idea
+                </h2>
+                <p
+                  data-reveal
+                  className="col-span-full m-0 max-w-[34ch] text-l-display font-medium leading-[1.15] tracking-[-0.02em] text-ink lg:col-start-5 lg:col-end-12"
+                >
+                  {caseStudy.idea}
+                </p>
+              </div>
             </section>
           ) : null}
 
           {/* Craft details */}
-          <section
-            aria-labelledby="craft-heading"
-            data-reveal-group
-            className="nw-grid gap-y-12 border-t border-line py-tight sm:py-normal"
-          >
-            <h2
-              id="craft-heading"
-              data-reveal
-              className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
-            >
-              Craft
-            </h2>
+          <section aria-labelledby="craft-heading" data-reveal-group className="nw-grid">
+            <div className="col-span-full grid grid-cols-subgrid gap-y-12 border-t border-line py-tight sm:py-normal">
+              <h2
+                id="craft-heading"
+                data-reveal
+                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+              >
+                Craft
+              </h2>
 
-            <div className="col-span-full space-y-14 lg:col-start-5 lg:col-end-13">
-              {caseStudy.craft.map((item) => {
-                const plate =
-                  item.plate !== undefined &&
-                  project.plates?.[item.plate]?.src !== project.cover?.src
-                    ? project.plates?.[item.plate]
-                    : undefined;
+              <div className="col-span-full flex flex-col gap-14 lg:col-start-5 lg:col-end-13">
+                {caseStudy.craft.map((item) => {
+                  const plate =
+                    item.plate !== undefined &&
+                    project.plates?.[item.plate]?.src !== project.cover?.src
+                      ? project.plates?.[item.plate]
+                      : undefined;
 
-                return (
-                  <div key={item.title} data-reveal className="space-y-6">
-                    <div className="max-w-[60ch] space-y-3">
-                      <h3 className="m-0 text-m-display font-medium leading-[1.3] tracking-[-0.01em] text-ink">
-                        {item.title}
-                      </h3>
-                      <p className="m-0 text-body leading-[1.6] text-muted">{item.body}</p>
+                  return (
+                    <div key={item.title} data-reveal className="flex flex-col gap-6">
+                      <div className="flex max-w-[60ch] flex-col gap-3">
+                        <h3 className="m-0 text-m-display font-medium leading-[1.3] tracking-[-0.01em] text-ink">
+                          {item.title}
+                        </h3>
+                        <p className="m-0 text-body leading-[1.6] text-muted">{item.body}</p>
+                      </div>
+
+                      {plate ? (
+                        <figure className="m-0">
+                          <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink/5">
+                            <Image
+                              src={plate.src}
+                              alt={plate.alt}
+                              fill
+                              sizes="(max-width: 1023px) calc(100vw - 32px), 66vw"
+                              className="object-cover object-top"
+                            />
+                          </div>
+                          <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">
+                            {plate.label ? (
+                              <span className="font-mono text-xs-floor uppercase tracking-[0.06em] text-ink">
+                                {plate.label} ·{" "}
+                              </span>
+                            ) : null}
+                            {plate.alt}
+                          </figcaption>
+                        </figure>
+                      ) : null}
                     </div>
-
-                    {plate ? (
-                      <figure className="m-0">
-                        <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink/5">
-                          <Image
-                            src={plate.src}
-                            alt={plate.alt}
-                            fill
-                            sizes="(max-width: 1023px) calc(100vw - 32px), 66vw"
-                            className="object-cover object-top"
-                          />
-                        </div>
-                        <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">
-                          {plate.label ? (
-                            <span className="font-mono text-xs-floor uppercase tracking-[0.06em] text-ink">
-                              {plate.label} ·{" "}
-                            </span>
-                          ) : null}
-                          {plate.alt}
-                        </figcaption>
-                      </figure>
-                    ) : null}
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </section>
 
           {/* Outcome & metrics */}
-          <section
-            aria-labelledby="outcome-heading"
-            data-reveal-group
-            className="nw-grid gap-y-6 border-t border-line py-tight sm:py-normal"
-          >
-            <h2
-              id="outcome-heading"
-              data-reveal
-              className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
-            >
-              Outcome
-            </h2>
+          <section aria-labelledby="outcome-heading" data-reveal-group className="nw-grid">
+            <div className="col-span-full grid grid-cols-subgrid gap-y-6 border-t border-line py-tight sm:py-normal">
+              <h2
+                id="outcome-heading"
+                data-reveal
+                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+              >
+                Outcome
+              </h2>
 
-            <div className="col-span-full space-y-10 lg:col-start-5 lg:col-end-13">
-              <p data-reveal className="m-0 max-w-[60ch] text-body leading-[1.6] text-ink">
-                {caseStudy.outcome}
-              </p>
+              <div className="col-span-full flex flex-col gap-10 lg:col-start-5 lg:col-end-13">
+                <p data-reveal className="m-0 max-w-[60ch] text-body leading-[1.6] text-ink">
+                  {caseStudy.outcome}
+                </p>
 
-              {project.metrics?.length ? (
-                <dl
-                  data-reveal-group
-                  className="m-0 grid grid-cols-1 gap-x-gutter gap-y-6 sm:grid-cols-3"
-                >
-                  {project.metrics.map((metric) => (
-                    <div
-                      key={metric.label}
-                      data-reveal
-                      className="flex flex-col-reverse border-t border-line pt-4"
-                    >
-                      <dt className="mt-2 text-s text-muted">{metric.label}</dt>
-                      <dd className="m-0 text-l-display font-semibold leading-[1] tracking-[-0.03em] text-ink tabular-nums">
-                        {metric.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
+                {project.metrics?.length ? (
+                  <dl
+                    data-reveal-group
+                    className="m-0 grid grid-cols-1 gap-x-gutter gap-y-6 sm:grid-cols-3"
+                  >
+                    {project.metrics.map((metric) => (
+                      <div
+                        key={metric.label}
+                        data-reveal
+                        className="flex flex-col-reverse border-t border-line pt-4"
+                      >
+                        <dt className="mt-2 text-s text-muted">{metric.label}</dt>
+                        <dd className="m-0 text-l-display font-semibold leading-[1] tracking-[-0.03em] text-ink tabular-nums">
+                          {metric.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
+              </div>
             </div>
           </section>
 
           {/* Next / paired project */}
           {nextStudy ? (
-            <nav
-              aria-label={nextStudy.label}
-              className="nw-wipe border-t border-line"
-            >
-              <Link
-                href={`/work/${nextStudy.project.slug}`}
-                className="nw-grid items-end gap-y-4 py-tight sm:py-[calc(var(--gutter)*3)]"
-              >
-                <span className="col-span-full nw-wipe-muted font-mono text-xs-floor uppercase tracking-[0.06em] text-muted">
-                  {nextStudy.label}
-                </span>
-                <span className="col-span-full text-xl-display font-semibold leading-[0.95] tracking-[-0.035em] text-current lg:col-span-8">
-                  {nextStudy.project.shortTitle ?? nextStudy.project.title}
-                </span>
-                <span className="col-span-full flex items-baseline justify-between gap-4 lg:col-span-4 lg:justify-end">
-                  <span className="nw-wipe-muted text-s text-muted">
-                    {nextStudy.project.summary}
+            <nav aria-label={nextStudy.label} className="nw-grid">
+              <div className="col-span-full border-t border-line py-2">
+                <Link
+                  href={`/work/${nextStudy.project.slug}`}
+                  className="nw-wipe grid grid-cols-4 items-end gap-x-gutter gap-y-4 py-tight sm:grid-cols-6 sm:py-[calc(var(--gutter)*3)] lg:grid-cols-12 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent-text"
+                >
+                  <span className="col-span-full nw-wipe-muted px-2 font-mono text-xs-floor uppercase tracking-[0.06em] text-muted">
+                    {nextStudy.label}
                   </span>
-                  <span className="work-row-go text-m-display" aria-hidden="true">
-                    &#x2192;
+                  <span className="col-span-full px-2 text-xl-display font-semibold leading-[0.95] tracking-[-0.035em] text-current lg:col-span-8">
+                    {nextStudy.project.shortTitle ?? nextStudy.project.title}
                   </span>
-                </span>
-              </Link>
+                  <span className="col-span-full flex items-baseline justify-between gap-4 px-2 lg:col-span-4 lg:justify-end">
+                    <span className="nw-wipe-muted text-s text-muted">
+                      {nextStudy.project.summary}
+                    </span>
+                    <span className="work-row-go text-m-display" aria-hidden="true">
+                      &#x2192;
+                    </span>
+                  </span>
+                </Link>
+              </div>
             </nav>
           ) : null}
         </article>

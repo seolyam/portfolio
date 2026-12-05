@@ -125,11 +125,15 @@ export function OwlStage() {
       }
     };
 
-    const onTick = () => {
-      place(false);
+    let scrollRaf: number | null = null;
+    const onScroll = () => {
+      if (scrollRaf !== null) return;
+      scrollRaf = window.requestAnimationFrame(() => {
+        scrollRaf = null;
+        place(false);
+      });
     };
-
-    gsap.ticker.add(onTick);
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     const onResize = () => {
       measure();
@@ -178,6 +182,13 @@ export function OwlStage() {
     const onVisibility = () => {
       if (document.hidden) {
         clearBlink();
+        if (blinkTl) {
+          blinkTl.kill();
+          blinkTl = null;
+          if (!introRunningRef.current) {
+            gsap.set([lidL, lidR], { y: 0 });
+          }
+        }
       } else {
         scheduleBlink();
       }
@@ -237,6 +248,7 @@ export function OwlStage() {
         ease: "power3.inOut",
         overwrite: "auto",
       });
+      stage.dataset.glow = "true";
       gsap.to(glowProxyRef.current, {
         value: targetGlow,
         duration: 0.65,
@@ -247,6 +259,7 @@ export function OwlStage() {
         },
         onComplete: () => {
           stage.style.removeProperty("--glow-strength");
+          delete stage.dataset.glow;
         },
       });
     });
@@ -293,6 +306,7 @@ export function OwlStage() {
         "--pupil": "#0e0e0d",
       });
       stage.dataset.ready = "true";
+      stage.dataset.glow = "true";
       document.documentElement.classList.add("owl-active");
 
       gsap.set([lidL, lidR], { y: LID_CLOSED_Y });
@@ -305,13 +319,13 @@ export function OwlStage() {
 
       introTl = gsap
         .timeline()
-        .to([lidL, lidR], { y: 0, duration: 0.55, ease: "power3.out" }, 0.25)
-        .to(revL, { attr: { width: 100 }, duration: 0.5, ease: "expo.out" }, 0.95)
-        .to(revR, { attr: { x: 100, width: 100 }, duration: 0.5, ease: "expo.out" }, 0.95)
-        .to(beak, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 1.15)
-        .to([pupilL, pupilR], { attr: { r: r0 * 0.8 }, duration: 0.25, ease: "power2.out" }, 1.15)
-        .to(stage, { "--glow-strength": 1.6, duration: 0.18 }, 1.15)
-        .to(stage, { "--glow-strength": 1, duration: 0.35 }, 1.33);
+        .to([lidL, lidR], { y: 0, duration: 0.4, ease: "power3.out" }, 0.2)
+        .to(revL, { attr: { width: 100 }, duration: 0.35, ease: "expo.out" }, 0.7)
+        .to(revR, { attr: { x: 100, width: 100 }, duration: 0.35, ease: "expo.out" }, 0.7)
+        .to(beak, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 0.9)
+        .to([pupilL, pupilR], { attr: { r: r0 * 0.8 }, duration: 0.2, ease: "power2.out" }, 0.9)
+        .to(stage, { "--glow-strength": 1.6, duration: 0.15 }, 0.9)
+        .to(stage, { "--glow-strength": 1, duration: 0.2 }, 1.05);
 
       introTl.add(() => {
         measure();
@@ -328,6 +342,7 @@ export function OwlStage() {
               introRunningRef.current = false;
               glowProxyRef.current.value = k === "night" ? 1 : 0;
               document.documentElement.classList.remove("intro", "intro-js");
+              delete stage.dataset.glow;
               gsap.set(stage, { clearProps: "--eye,--pupil,--glow-strength" });
               gsap.set(curtain, { clearProps: "clipPath" });
               try {
@@ -339,23 +354,23 @@ export function OwlStage() {
               scheduleBlink();
             },
           })
-          .to(stage, { x: target.left, y: target.top, width: target.width, duration: 0.75, ease: "expo.inOut" }, 0)
-          .to([pupilL, pupilR], { attr: { r: r0 }, duration: 0.65 }, 0)
-          .to(curtain, { clipPath: "inset(0 0 100% 0)", duration: 0.7, ease: "expo.inOut" }, 0.05)
+          .to(stage, { x: target.left, y: target.top, width: target.width, duration: 0.7, ease: "expo.inOut" }, 0)
+          .to([pupilL, pupilR], { attr: { r: r0 }, duration: 0.55 }, 0)
+          .to(curtain, { clipPath: "inset(0 0 100% 0)", duration: 0.65, ease: "expo.inOut" }, 0)
           .to(
             stage,
             {
               "--eye": k === "day" ? "#141413" : "#f0eee6",
               "--pupil": k === "day" ? "#faf8f5" : "#0e0e0d",
               "--glow-strength": k === "day" ? 0 : 1,
-              duration: 0.5,
+              duration: 0.45,
               ease: "none",
             },
-            0.2,
+            0.15,
           )
-          .to(lidL, { attr: { points: OWL_LIDS[k].left }, duration: 0.5, ease: "power3.inOut" }, 0.2)
-          .to(lidR, { attr: { points: OWL_LIDS[k].right }, duration: 0.5, ease: "power3.inOut" }, 0.2);
-      }, 1.6);
+          .to(lidL, { attr: { points: OWL_LIDS[k].left }, duration: 0.45, ease: "power3.inOut" }, 0.15)
+          .to(lidR, { attr: { points: OWL_LIDS[k].right }, duration: 0.45, ease: "power3.inOut" }, 0.15);
+      }, 1.3);
     } else {
       document.documentElement.classList.remove("intro", "intro-js");
       place(true);
@@ -364,7 +379,8 @@ export function OwlStage() {
 
     return () => {
       cancelled = true;
-      gsap.ticker.remove(onTick);
+      window.removeEventListener("scroll", onScroll);
+      if (scrollRaf !== null) window.cancelAnimationFrame(scrollRaf);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
       removePointer?.();

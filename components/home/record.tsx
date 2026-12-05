@@ -4,7 +4,7 @@ import { education, experience } from "@/lib/record";
 export function Record() {
   const degree = education[0];
   return (
-    <section aria-labelledby="record-title" className="nw-grid gap-y-8 py-tight">
+    <section aria-labelledby="record-title" className="nw-grid gap-y-8 py-tight lg:pt-8">
       <h2
         id="record-title"
         data-reveal

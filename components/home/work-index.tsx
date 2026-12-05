@@ -12,7 +12,7 @@ export function WorkIndex() {
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="nw-grid pt-[calc(var(--gutter)*4)] pb-[calc(var(--gutter)*5)]"
+      className="nw-grid pt-[calc(var(--gutter)*4)] pb-[calc(var(--gutter)*3)] lg:pb-[calc(var(--gutter)*2.5)]"
     >
       <h2
         id="work-heading"
@@ -76,7 +76,7 @@ export function WorkIndex() {
             href={alsoRepo}
             target="_blank"
             rel="noopener noreferrer"
-            className="nw-inline-link min-h-11 py-2 text-ink"
+            className="nw-prose-link"
           >
             {alsoLabel}
           </a>{" "}

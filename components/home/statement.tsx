@@ -5,7 +5,7 @@ export function Statement() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="nw-grid py-tight sm:py-normal lg:py-airy"
+      className="nw-grid py-tight sm:py-normal lg:py-28"
     >
       <div className="col-span-full lg:col-start-3 lg:col-end-11">
         <h2

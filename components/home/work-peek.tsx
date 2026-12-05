@@ -1,14 +1,21 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/motion";
 import { clamp } from "@/lib/perch";
 
 export function WorkPeek({ listId }: { listId: string }) {
+  const pathname = usePathname();
   const peekRef = useRef<HTMLDivElement>(null);
   const [activeSrc, setActiveSrc] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+
+  // Never let a preview survive a route transition.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const peek = peekRef.current;
@@ -19,27 +26,84 @@ export function WorkPeek({ listId }: { listId: string }) {
     if (!finePointer) return;
 
     const reduced = prefersReducedMotion();
-    gsap.set(peek, { xPercent: 0, yPercent: -100 });
+    gsap.set(peek, { xPercent: 0, yPercent: -50 });
 
-    const duration = reduced ? 0 : 0.5;
-    const quickX = gsap.quickTo(peek, "x", { duration, ease: "power3.out" });
+    const duration = reduced ? 0 : 0.32;
     const quickY = gsap.quickTo(peek, "y", { duration, ease: "power3.out" });
 
     let visible = false;
-    let boxW = Math.min(window.innerWidth * 0.28, 380);
-    let boxH = (boxW * 10) / 16;
+    let lastScrollAt = 0;
 
-    const measure = () => {
-      const rect = peek.getBoundingClientRect();
-      boxW = rect.width || Math.min(window.innerWidth * 0.28, 380);
-      boxH = rect.height || (boxW * 10) / 16;
+    const close = () => {
+      visible = false;
+      setOpen(false);
     };
-    measure();
 
-    const computeCoords = (clientX: number, clientY: number) => {
-      const x = clamp(clientX + 20, 16, Math.max(16, window.innerWidth - boxW - 16));
-      const y = clamp(clientY - 20, boxH + 16, Math.max(boxH + 16, window.innerHeight - 16));
+    const computeAnchor = (row: HTMLElement): { x: number; y: number } | null => {
+      if (window.innerWidth < 1024) return null;
+
+      const listRect = list.getBoundingClientRect();
+      const rowRect = row.getBoundingClientRect();
+      const peekRect = peek.getBoundingClientRect();
+      const boxW = peekRect.width || Math.min(window.innerWidth * 0.2, 280);
+      const boxH = peekRect.height || (boxW * 10) / 16;
+
+      // Measure the rightmost edge of every description cell so the preview never covers any row text.
+      let maxDescRight = 0;
+      for (const el of list.querySelectorAll<HTMLElement>(".work-row-w")) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.right > maxDescRight) {
+          maxDescRight = r.right;
+        }
+      }
+      if (maxDescRight === 0) return null;
+
+      const minX = maxDescRight + 16;
+      const maxX = listRect.right - boxW;
+      if (minX > maxX) return null;
+
+      // Prefer sitting just left of the arrow column when there is room, else over the arrow column.
+      let minArrowLeft = listRect.right;
+      for (const el of list.querySelectorAll<HTMLElement>(".work-row-go")) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.left < minArrowLeft) {
+          minArrowLeft = r.left;
+        }
+      }
+      const preferredX = minArrowLeft - boxW - 16;
+      const x = clamp(preferredX, minX, maxX);
+
+      // Anchor vertically centred on the hovered row, clamped inside the list band and below the header.
+      const header = document.querySelector<HTMLElement>(".site-header");
+      const headerBottom = header ? header.getBoundingClientRect().bottom : 76;
+      const rowCenterY = rowRect.top + rowRect.height / 2;
+      const minY = Math.max(listRect.top + boxH / 2, headerBottom + 12 + boxH / 2);
+      const maxY = Math.min(listRect.bottom - boxH / 2, window.innerHeight - 16 - boxH / 2);
+      const y = minY <= maxY ? clamp(rowCenterY, minY, maxY) : rowCenterY;
+
       return { x, y };
+    };
+
+    const showForRow = (row: HTMLElement, src: string, e: PointerEvent) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      if (performance.now() - lastScrollAt < 150) return;
+
+      const coords = computeAnchor(row);
+      if (!coords) {
+        close();
+        return;
+      }
+
+      if (!visible) {
+        gsap.set(peek, { x: coords.x, y: coords.y });
+      } else {
+        gsap.set(peek, { x: coords.x });
+        quickY(coords.y);
+      }
+
+      visible = true;
+      setActiveSrc(src);
+      setOpen(true);
     };
 
     const rows = Array.from(list.querySelectorAll<HTMLElement>("[data-peek-src]"));
@@ -49,55 +113,48 @@ export function WorkPeek({ listId }: { listId: string }) {
       const src = row.dataset.peekSrc;
       if (!src) continue;
 
-      const onEnter = (e: PointerEvent) => {
-        if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-        measure();
-        const { x, y } = computeCoords(e.clientX, e.clientY);
-        if (!visible) {
-          gsap.set(peek, { x, y });
-        } else {
-          quickX(x);
-          quickY(y);
-        }
-        visible = true;
-        setActiveSrc(src);
-        setOpen(true);
-      };
-
-      const onLeave = () => {
-        visible = false;
-        setOpen(false);
+      const onEnter = (e: PointerEvent) => showForRow(row, src, e);
+      const onMove = (e: PointerEvent) => {
+        if (!visible) showForRow(row, src, e);
       };
 
       row.addEventListener("pointerenter", onEnter);
-      row.addEventListener("pointerleave", onLeave);
+      row.addEventListener("pointermove", onMove, { passive: true });
       cleanups.push(() => {
         row.removeEventListener("pointerenter", onEnter);
-        row.removeEventListener("pointerleave", onLeave);
+        row.removeEventListener("pointermove", onMove);
       });
     }
 
-    const onMove = (e: PointerEvent) => {
-      if (!visible) return;
-      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-      const { x, y } = computeCoords(e.clientX, e.clientY);
-      quickX(x);
-      quickY(y);
+    const onScroll = () => {
+      lastScrollAt = performance.now();
+      if (visible) close();
     };
 
-    const onListLeave = () => {
-      visible = false;
-      setOpen(false);
+    const onResize = () => {
+      if (visible) close();
     };
 
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("resize", measure, { passive: true });
-    list.addEventListener("pointerleave", onListLeave);
+    const onVisibility = () => {
+      if (document.hidden) close();
+    };
+
+    list.addEventListener("pointerleave", close);
+    list.addEventListener("click", close);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("blur", close);
+    window.addEventListener("pageshow", close);
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("resize", measure);
-      list.removeEventListener("pointerleave", onListLeave);
+      list.removeEventListener("pointerleave", close);
+      list.removeEventListener("click", close);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("blur", close);
+      window.removeEventListener("pageshow", close);
+      document.removeEventListener("visibilitychange", onVisibility);
       for (const off of cleanups) off();
     };
   }, [listId]);

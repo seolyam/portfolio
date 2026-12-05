@@ -33,14 +33,17 @@ export function SiteFooter({ id }: { id?: string }) {
       </div>
 
       <div className="nw-grid items-end">
-        <div data-reveal className="col-span-full flex flex-wrap items-end justify-between gap-6">
+        <div
+          data-reveal
+          className="col-span-full flex flex-nowrap items-end justify-between gap-3 sm:gap-6"
+        >
           <p
             aria-hidden="true"
-            className="m-0 text-[clamp(2.5rem,0.9rem+8vw,9rem)] font-semibold uppercase leading-[0.86] tracking-[-0.05em] text-ink"
+            className="m-0 whitespace-nowrap text-[clamp(1.75rem,0.4rem+8vw,9rem)] font-semibold uppercase leading-[0.86] tracking-[-0.05em] text-ink"
           >
             LHIAM LINGCO
           </p>
-          <OwlMark className="h-auto w-[clamp(64px,9vw,148px)] shrink-0 pb-1" />
+          <OwlMark className="h-auto w-[clamp(48px,11vw,148px)] shrink-0 pb-1" />
         </div>
       </div>
 

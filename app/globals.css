@@ -95,7 +95,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent;
@@ -215,6 +214,20 @@ html[data-perch="hero"] .site-header {
   border-bottom-color: transparent;
 }
 
+html[data-perch="hero"] [data-owl-slot="header"] {
+  visibility: hidden;
+}
+
+html[data-perch="hero"] .site-header-brand {
+  position: absolute;
+  inset: 0;
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 html[data-perch="hero"] .site-header-wm {
   opacity: 0;
   transform: translateY(4px);
@@ -252,6 +265,10 @@ html.owl-active [data-owl-ssr] {
 
 .owl-stage .owl-stage-v {
   fill: var(--accent);
+}
+
+[data-theme="night"] .owl-stage .owl-stage-v,
+.owl-stage[data-glow="true"] .owl-stage-v {
   filter:
     drop-shadow(0 0 calc(3px * var(--glow-strength)) rgba(255, 59, 78, clamp(0, var(--glow-strength), 1)))
     drop-shadow(0 0 calc(12px * var(--glow-strength)) rgba(255, 59, 78, clamp(0, calc(0.6 * var(--glow-strength)), 0.9)));
@@ -278,7 +295,7 @@ html.owl-active [data-owl-ssr] {
 html.intro .nw-intro-curtain {
   display: block;
   pointer-events: auto;
-  animation: nw-curtain-fallback 0.6s var(--ease-inout) 2.5s forwards;
+  animation: nw-curtain-fallback 0.6s var(--ease-inout) 2.2s forwards;
 }
 
 html.intro-js .nw-intro-curtain {
@@ -325,34 +342,38 @@ html.intro-js .nw-intro-curtain {
   transform-origin: bottom center;
 }
 
-/* Work index hover peek (fine pointer only) */
+/* Work index hover peek (fine pointer, desktop only) */
 .work-peek {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 15;
-  width: min(28vw, 380px);
+  width: min(20vw, 280px);
   aspect-ratio: 16 / 10;
   pointer-events: none;
   will-change: transform;
 }
 
 .work-peek-frame {
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
   overflow: hidden;
   background-color: var(--ground);
-  outline: 1px solid var(--line);
-  opacity: 0;
-  transform: scale(0.96);
+  border: 1px solid var(--line);
+  clip-path: inset(50% 0 50% 0);
+  visibility: hidden;
   transition:
-    opacity var(--d-fast) var(--ease-out),
-    transform var(--d-base) var(--ease-out);
+    clip-path var(--d-base) var(--ease-out),
+    visibility 0s linear var(--d-base);
 }
 
 .work-peek[data-open="true"] .work-peek-frame {
-  opacity: 1;
-  transform: scale(1);
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path var(--d-base) var(--ease-out),
+    visibility 0s;
 }
 
 .work-peek-img {
@@ -363,7 +384,7 @@ html.intro-js .nw-intro-curtain {
   object-position: top;
 }
 
-@media (hover: none), (pointer: coarse), (max-width: 639px) {
+@media (hover: none), (pointer: coarse), (max-width: 1023px) {
   .work-peek {
     display: none;
   }
@@ -430,6 +451,26 @@ html.intro-js .nw-intro-curtain {
 .nw-inline-link:focus-visible::after {
   transform: scaleX(1);
   transform-origin: left;
+}
+
+/* Inline prose link: text-decoration underline with 44px tap height that never expands line-height */
+.nw-prose-link {
+  display: inline;
+  padding-block: 13px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition:
+    text-decoration-color var(--d-base) var(--ease-out),
+    text-underline-offset var(--d-base) var(--ease-out);
+}
+
+.nw-prose-link:hover,
+.nw-prose-link:focus-visible {
+  text-decoration-color: var(--accent-text);
+  text-underline-offset: 0.35em;
 }
 
 /* Crimson fill wipe (lid closing from bottom), uses --accent-text for AA contrast in both themes */
@@ -559,7 +600,7 @@ html.intro-js .nw-intro-curtain {
 }
 
 .work-row-w {
-  grid-column: 7 / 12;
+  grid-column: 7 / 10;
 }
 
 .work-row-go {
@@ -619,7 +660,11 @@ html.intro-js .nw-intro-curtain {
 
 @media (max-width: 639px) {
   .hero-section {
-    padding-top: 6rem;
+    min-height: 0;
+    align-content: start;
+    padding-top: 7.5rem;
+    padding-bottom: 2rem;
+    row-gap: 1.5rem;
   }
 
   .hero-slot {
