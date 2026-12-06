@@ -37,7 +37,10 @@ export function Hero() {
               rel="noopener noreferrer"
               className="nw-inline-link min-h-11 py-2 text-ink"
             >
-              {resumeLink.label}&nbsp;&#x2197;
+              {resumeLink.label}
+              <span className="nw-inline-arrow" aria-hidden="true">
+                &#x2197;
+              </span>
             </a>
           ) : null}
         </span>

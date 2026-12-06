@@ -8,7 +8,7 @@ export function Record() {
       <h2
         id="record-title"
         data-reveal
-        className="col-span-full m-0 text-s font-medium uppercase tracking-[0.32em] text-ink"
+        className="col-span-full m-0 text-l-display font-medium leading-[1.1] tracking-normal text-ink"
       >
         Record
       </h2>

@@ -129,7 +129,10 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                         rel="noopener noreferrer"
                         className="nw-inline-link min-h-11 py-2 text-s font-medium text-ink"
                       >
-                        {link.label}&nbsp;&#x2197;
+                        {link.label}
+                        <span className="nw-inline-arrow" aria-hidden="true">
+                          &#x2197;
+                        </span>
                       </a>
                     ))}
                   </dd>
@@ -303,13 +306,13 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                   href={`/work/${nextStudy.project.slug}`}
                   className="nw-wipe grid grid-cols-4 items-end gap-x-gutter gap-y-4 py-tight sm:grid-cols-6 sm:py-[calc(var(--gutter)*3)] lg:grid-cols-12 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent-text"
                 >
-                  <span className="col-span-full nw-wipe-muted px-2 font-mono text-xs-floor uppercase tracking-[0.06em] text-muted">
+                  <span className="col-span-full nw-wipe-muted font-mono text-xs-floor uppercase tracking-[0.06em] text-muted">
                     {nextStudy.label}
                   </span>
-                  <span className="col-span-full px-2 text-xl-display font-semibold leading-[0.95] tracking-[-0.035em] text-current lg:col-span-8">
+                  <span className="col-span-full text-xl-display font-semibold leading-[0.95] tracking-[-0.035em] text-current lg:col-span-8">
                     {nextStudy.project.shortTitle ?? nextStudy.project.title}
                   </span>
-                  <span className="col-span-full flex items-baseline justify-between gap-4 px-2 lg:col-span-4 lg:justify-end">
+                  <span className="col-span-full flex items-baseline justify-between gap-4 lg:col-span-4 lg:justify-end">
                     <span className="nw-wipe-muted text-s text-muted">
                       {nextStudy.project.summary}
                     </span>

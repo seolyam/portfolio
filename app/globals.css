@@ -219,11 +219,6 @@ html[data-perch="hero"] [data-owl-slot="header"] {
 }
 
 html[data-perch="hero"] .site-header-brand {
-  position: absolute;
-  inset: 0;
-  height: 0;
-  min-height: 0;
-  overflow: hidden;
   visibility: hidden;
   pointer-events: none;
 }
@@ -433,14 +428,15 @@ html.intro-js .nw-intro-curtain {
   left: 0;
   right: 0;
   bottom: 0.5rem;
-  height: 1px;
 }
 
 .nw-inline-link::before {
+  height: 1px;
   background-color: var(--line);
 }
 
 .nw-inline-link::after {
+  height: 2px;
   background-color: var(--accent-text);
   transform: scaleX(0);
   transform-origin: right;
@@ -451,6 +447,17 @@ html.intro-js .nw-intro-curtain {
 .nw-inline-link:focus-visible::after {
   transform: scaleX(1);
   transform-origin: left;
+}
+
+.nw-inline-arrow {
+  display: inline-block;
+  margin-left: 0.25em;
+  transition: transform var(--d-base) var(--ease-out);
+}
+
+.nw-inline-link:hover .nw-inline-arrow,
+.nw-inline-link:focus-visible .nw-inline-arrow {
+  transform: translate(2px, -2px);
 }
 
 /* Inline prose link: text-decoration underline with 44px tap height that never expands line-height */
@@ -584,7 +591,6 @@ html.intro-js .nw-intro-curtain {
 
 .work-row-n {
   grid-column: 1 / 2;
-  padding-left: 0.5rem;
 }
 
 .work-row-t {
@@ -606,7 +612,6 @@ html.intro-js .nw-intro-curtain {
 .work-row-go {
   grid-column: 12 / 13;
   justify-self: end;
-  padding-right: 0.5rem;
   transition: transform var(--d-base) var(--ease-out);
 }
 
@@ -698,29 +703,37 @@ html.intro-js .nw-intro-curtain {
   }
 
   .work-row-link {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
     row-gap: 0.25rem;
   }
 
   .work-row-n {
-    grid-column: 1 / 2;
+    grid-column: 1 / -1;
+    grid-row: 1;
   }
 
   .work-row-t {
-    grid-column: 2 / -1;
+    grid-column: 1 / 2;
+    grid-row: 2;
   }
 
   .work-row-r {
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 
   .work-row-w {
     display: block;
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
+    grid-row: 4;
   }
 
   .work-row-go {
-    display: none;
+    display: block;
+    grid-column: 2 / 3;
+    grid-row: 2;
+    justify-self: end;
   }
 }
 
@@ -732,6 +745,11 @@ html.intro-js .nw-intro-curtain {
   .nw-intro-curtain,
   .nw-blink-bars {
     display: none !important;
+  }
+
+  .nw-inline-link:hover .nw-inline-arrow,
+  .nw-inline-link:focus-visible .nw-inline-arrow {
+    transform: none;
   }
 
   *,

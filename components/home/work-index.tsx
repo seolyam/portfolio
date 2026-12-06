@@ -12,18 +12,18 @@ export function WorkIndex() {
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="nw-grid pt-[calc(var(--gutter)*4)] pb-[calc(var(--gutter)*3)] lg:pb-[calc(var(--gutter)*2.5)]"
+      className="nw-grid pt-[calc(var(--gutter)*2)] pb-[calc(var(--gutter)*3)] lg:pb-[calc(var(--gutter)*2.5)]"
     >
       <h2
         id="work-heading"
         data-reveal
-        className="col-span-3 m-0 mb-7 text-s font-medium uppercase tracking-[0.32em] text-ink sm:col-span-4 lg:col-span-8"
+        className="col-span-3 m-0 mb-7 text-l-display font-medium leading-[1.1] tracking-normal text-ink sm:col-span-4 lg:col-span-8"
       >
         Selected work
       </h2>
       <span
         data-reveal
-        className="col-span-1 justify-self-end self-start font-mono text-xs-floor tracking-[0.02em] text-muted tabular-nums sm:col-span-2 lg:col-span-4"
+        className="col-span-1 mb-7 justify-self-end self-end font-mono text-xs-floor tracking-[0.02em] text-muted tabular-nums sm:col-span-2 lg:col-span-4"
       >
         ({selected.length})
       </span>

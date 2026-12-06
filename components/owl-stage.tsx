@@ -2,8 +2,19 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { BLINK_CLOSE_S, BLINK_OPEN_S, LID_CLOSED_Y, nextBlinkDelay } from "@/lib/blink";
+import {
+  BLINK_CLOSE_S,
+  BLINK_OPEN_S,
+  GLANCE_HOLD_S,
+  GLANCE_MAX_OFFSET,
+  GLANCE_MOVE_S,
+  LID_CLOSED_Y,
+  nextBlinkDelay,
+  nextGlanceDelay,
+  nextGlanceTarget,
+} from "@/lib/blink";
 import { gsap } from "@/lib/gsap";
+import { selectIntroTiming } from "@/lib/intro";
 import { prefersReducedMotion } from "@/lib/motion";
 import { OWL_EYES, OWL_LIDS, OWL_PATHS, OWL_VIEWBOX } from "@/lib/owl";
 import {
@@ -17,6 +28,17 @@ import {
 import { getTheme, INTRO_SEEN_KEY } from "@/lib/theme";
 
 const ASPECT = 124 / 184;
+
+function syncPerchState(perched: boolean) {
+  document.documentElement.dataset.perch = perched ? "header" : "hero";
+  const brand = document.querySelector<HTMLElement>(".site-header-brand");
+  if (!brand) return;
+  if (perched) {
+    brand.removeAttribute("inert");
+  } else {
+    brand.setAttribute("inert", "");
+  }
+}
 
 export function OwlStage() {
   const pathname = usePathname();
@@ -111,12 +133,12 @@ export function OwlStage() {
         const pose = interpolateRect(heroNow, header, p, reducedRef.current);
         poseRef.current = pose;
         gsap.set(stage, { x: pose.x, y: pose.y, width: pose.width });
-        document.documentElement.dataset.perch = p >= 1 ? "header" : "hero";
+        syncPerchState(p >= 1);
       } else if (header) {
         const pose: StagePose = { x: header.left, y: header.top, width: header.width };
         poseRef.current = pose;
         gsap.set(stage, { x: pose.x, y: pose.y, width: pose.width });
-        document.documentElement.dataset.perch = "header";
+        syncPerchState(true);
       }
 
       if (stage.dataset.ready !== "true") {
@@ -179,9 +201,59 @@ export function OwlStage() {
       }, nextBlinkDelay());
     };
 
+    // Idle glance (4-6 s while pointer is still), paused during intro, tab hide, and reduced motion.
+    let glanceTimer: number | null = null;
+    let glanceTl: gsap.core.Timeline | null = null;
+    const restPupil = { x: 0, y: 0 };
+
+    const clearGlance = () => {
+      if (glanceTimer !== null) {
+        window.clearTimeout(glanceTimer);
+        glanceTimer = null;
+      }
+    };
+
+    const scheduleGlance = () => {
+      clearGlance();
+      if (reducedRef.current || document.hidden) return;
+      glanceTimer = window.setTimeout(() => {
+        glanceTimer = null;
+        if (!introRunningRef.current && !document.hidden && !reducedRef.current) {
+          const target = nextGlanceTarget(GLANCE_MAX_OFFSET);
+          glanceTl?.kill();
+          glanceTl = gsap
+            .timeline({
+              onComplete: () => {
+                glanceTl = null;
+                scheduleGlance();
+              },
+            })
+            .to([pupilL, pupilR], {
+              x: target.x,
+              y: target.y,
+              duration: GLANCE_MOVE_S,
+              ease: "power2.inOut",
+            })
+            .to(
+              [pupilL, pupilR],
+              {
+                x: restPupil.x,
+                y: restPupil.y,
+                duration: GLANCE_MOVE_S,
+                ease: "power2.inOut",
+              },
+              `+=${GLANCE_HOLD_S}`,
+            );
+        } else {
+          scheduleGlance();
+        }
+      }, nextGlanceDelay());
+    };
+
     const onVisibility = () => {
       if (document.hidden) {
         clearBlink();
+        clearGlance();
         if (blinkTl) {
           blinkTl.kill();
           blinkTl = null;
@@ -189,13 +261,21 @@ export function OwlStage() {
             gsap.set([lidL, lidR], { y: 0 });
           }
         }
+        if (glanceTl) {
+          glanceTl.kill();
+          glanceTl = null;
+          if (!introRunningRef.current) {
+            gsap.set([pupilL, pupilR], { x: restPupil.x, y: restPupil.y });
+          }
+        }
       } else {
         scheduleBlink();
+        scheduleGlance();
       }
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    // Fine-pointer pupil tracking (max 1.5 px), paused during intro and when tab is hidden.
+    // Fine-pointer pupil tracking (max 1.5 px), keeps priority over idle glance.
     const finePointer = window.matchMedia("(pointer: fine)").matches;
     let removePointer: (() => void) | null = null;
     if (finePointer && !reduced) {
@@ -206,14 +286,21 @@ export function OwlStage() {
 
       const onPointerMove = (e: PointerEvent) => {
         if (introRunningRef.current || document.hidden) return;
+        if (glanceTl) {
+          glanceTl.kill();
+          glanceTl = null;
+        }
         const pose = poseRef.current;
         const cx = pose.x + pose.width / 2;
         const cy = pose.y + (pose.width * ASPECT) / 2;
-        const offset = pupilOffset(e.clientX, e.clientY, cx, cy, 1.5);
+        const offset = pupilOffset(e.clientX, e.clientY, cx, cy, GLANCE_MAX_OFFSET);
+        restPupil.x = offset.x;
+        restPupil.y = offset.y;
         lx(offset.x);
         ly(offset.y);
         rx(offset.x);
         ry(offset.y);
+        scheduleGlance();
       };
       window.addEventListener("pointermove", onPointerMove, { passive: true });
       removePointer = () => window.removeEventListener("pointermove", onPointerMove);
@@ -287,9 +374,11 @@ export function OwlStage() {
 
     if (shouldRunIntro) {
       introRunningRef.current = true;
+      syncPerchState(false);
       document.documentElement.classList.add("intro-js");
       window.scrollTo({ top: 0, behavior: "instant" });
 
+      const timing = selectIntroTiming(window.innerWidth, navigator.hardwareConcurrency);
       const w = Math.min(window.innerWidth * 0.56, 520);
       const startX = (window.innerWidth - w) / 2;
       const startY = (window.innerHeight - w * ASPECT) / 2;
@@ -319,13 +408,29 @@ export function OwlStage() {
 
       introTl = gsap
         .timeline()
-        .to([lidL, lidR], { y: 0, duration: 0.4, ease: "power3.out" }, 0.2)
-        .to(revL, { attr: { width: 100 }, duration: 0.35, ease: "expo.out" }, 0.7)
-        .to(revR, { attr: { x: 100, width: 100 }, duration: 0.35, ease: "expo.out" }, 0.7)
-        .to(beak, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 0.9)
-        .to([pupilL, pupilR], { attr: { r: r0 * 0.8 }, duration: 0.2, ease: "power2.out" }, 0.9)
-        .to(stage, { "--glow-strength": 1.6, duration: 0.15 }, 0.9)
-        .to(stage, { "--glow-strength": 1, duration: 0.2 }, 1.05);
+        .to([lidL, lidR], { y: 0, duration: timing.lidsDuration, ease: "power3.out" }, timing.lidsAt)
+        .to(revL, { attr: { width: 100 }, duration: timing.vDuration, ease: "expo.out" }, timing.vAt)
+        .to(
+          revR,
+          { attr: { x: 100, width: 100 }, duration: timing.vDuration, ease: "expo.out" },
+          timing.vAt,
+        )
+        .to(
+          beak,
+          { opacity: 1, scale: 1, duration: timing.beakDuration, ease: "back.out(2)" },
+          timing.beakAt,
+        )
+        .to(
+          [pupilL, pupilR],
+          { attr: { r: r0 * 0.8 }, duration: timing.pupilDuration, ease: "power2.out" },
+          timing.pupilAt,
+        )
+        .to(stage, { "--glow-strength": 1.6, duration: timing.glowPeakDuration }, timing.glowPeakAt)
+        .to(
+          stage,
+          { "--glow-strength": 1, duration: timing.glowSettleDuration },
+          timing.glowSettleAt,
+        );
 
       introTl.add(() => {
         measure();
@@ -352,29 +457,53 @@ export function OwlStage() {
               dirtyRef.current = true;
               place(true);
               scheduleBlink();
+              scheduleGlance();
             },
           })
-          .to(stage, { x: target.left, y: target.top, width: target.width, duration: 0.7, ease: "expo.inOut" }, 0)
-          .to([pupilL, pupilR], { attr: { r: r0 }, duration: 0.55 }, 0)
-          .to(curtain, { clipPath: "inset(0 0 100% 0)", duration: 0.65, ease: "expo.inOut" }, 0)
+          .to(
+            stage,
+            {
+              x: target.left,
+              y: target.top,
+              width: target.width,
+              duration: timing.flyDuration,
+              ease: "expo.inOut",
+            },
+            0,
+          )
+          .to([pupilL, pupilR], { attr: { r: r0 }, duration: timing.pupilResetDuration }, 0)
+          .to(
+            curtain,
+            { clipPath: "inset(0 0 100% 0)", duration: timing.curtainDuration, ease: "expo.inOut" },
+            0,
+          )
           .to(
             stage,
             {
               "--eye": k === "day" ? "#141413" : "#f0eee6",
               "--pupil": k === "day" ? "#faf8f5" : "#0e0e0d",
               "--glow-strength": k === "day" ? 0 : 1,
-              duration: 0.45,
+              duration: timing.themeDuration,
               ease: "none",
             },
-            0.15,
+            timing.themeAt,
           )
-          .to(lidL, { attr: { points: OWL_LIDS[k].left }, duration: 0.45, ease: "power3.inOut" }, 0.15)
-          .to(lidR, { attr: { points: OWL_LIDS[k].right }, duration: 0.45, ease: "power3.inOut" }, 0.15);
-      }, 1.3);
+          .to(
+            lidL,
+            { attr: { points: OWL_LIDS[k].left }, duration: timing.themeDuration, ease: "power3.inOut" },
+            timing.themeAt,
+          )
+          .to(
+            lidR,
+            { attr: { points: OWL_LIDS[k].right }, duration: timing.themeDuration, ease: "power3.inOut" },
+            timing.themeAt,
+          );
+      }, timing.flyAt);
     } else {
       document.documentElement.classList.remove("intro", "intro-js");
       place(true);
       scheduleBlink();
+      scheduleGlance();
     }
 
     return () => {
@@ -386,7 +515,9 @@ export function OwlStage() {
       removePointer?.();
       themeObserver.disconnect();
       clearBlink();
+      clearGlance();
       blinkTl?.kill();
+      glanceTl?.kill();
       introTl?.kill();
       landingTl?.kill();
     };
@@ -431,12 +562,12 @@ export function OwlStage() {
         const pose = interpolateRect(heroNow, header, p, reducedRef.current);
         poseRef.current = pose;
         gsap.set(stage, { x: pose.x, y: pose.y, width: pose.width });
-        document.documentElement.dataset.perch = p >= 1 ? "header" : "hero";
+        syncPerchState(p >= 1);
       } else if (header) {
         const pose: StagePose = { x: header.left, y: header.top, width: header.width };
         poseRef.current = pose;
         gsap.set(stage, { x: pose.x, y: pose.y, width: pose.width });
-        document.documentElement.dataset.perch = "header";
+        syncPerchState(true);
       }
     };
 

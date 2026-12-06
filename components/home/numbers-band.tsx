@@ -117,7 +117,7 @@ export function NumbersBand() {
           <p className="mt-3 mb-0 max-w-[26ch] text-xs-floor leading-[1.45] text-ink sm:mt-4 sm:text-s">
             {item.label}
           </p>
-          <p className="mt-2.5 mb-0 font-mono text-xs-floor tracking-[0.02em] text-muted">
+          <p className="mt-2.5 mb-0 font-mono text-xs-floor tracking-[-0.02em] text-muted sm:tracking-[0.02em]">
             {item.source}
           </p>
         </div>
