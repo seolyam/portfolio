@@ -407,9 +407,14 @@ html.intro-js .nw-intro-curtain {
 }
 
 .nw-link:hover::after,
-.nw-link:focus-visible::after {
+.nw-link:focus-visible::after,
+.nw-link[aria-current]::after {
   transform: scaleX(1);
   transform-origin: left;
+}
+
+.nw-link[aria-current]::after {
+  background-color: var(--accent-text);
 }
 
 /* Inline underline link with visible baseline rule that wipes to crimson on hover */

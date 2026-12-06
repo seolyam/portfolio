@@ -1,12 +1,7 @@
 import Link from "next/link";
+import { NavLinks } from "@/components/nav-links";
 import { OwlMark } from "@/components/owl-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
-
-const navItems = [
-  { href: "/#work", label: "Work" },
-  { href: "/#about", label: "About" },
-  { href: "/#contact", label: "Contact" },
-] as const;
 
 export function SiteHeader() {
   return (
@@ -41,15 +36,7 @@ export function SiteHeader() {
           aria-label="Primary"
           className="flex items-center gap-3 text-s font-medium sm:gap-[clamp(14px,2vw,28px)]"
         >
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="nw-link min-h-11 px-1 text-ink"
-            >
-              {item.label}
-            </Link>
-          ))}
+          <NavLinks />
           <ThemeToggle />
         </nav>
       </header>
