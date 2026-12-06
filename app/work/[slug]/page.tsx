@@ -1,14 +1,63 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
+import type { Cover } from "@/lib/projects";
 import {
   clampDescription,
   getSelectedProjectBySlug,
   getSelectedProjects,
   resolveNextCaseStudy,
 } from "@/lib/work";
+
+function CoverPicture({ cover }: { cover: Cover }) {
+  if (!cover.mobileSrc) {
+    return (
+      <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink/5">
+        <Image
+          src={cover.src}
+          alt={cover.alt}
+          fill
+          priority
+          sizes="(max-width: 639px) calc(100vw - 32px), calc(100vw - 64px)"
+          className="object-cover object-top"
+        />
+      </div>
+    );
+  }
+
+  const {
+    props: { srcSet: mobileSrcSet, sizes: mobileSizes },
+  } = getImageProps({
+    src: cover.mobileSrc,
+    alt: cover.alt,
+    fill: true,
+    priority: true,
+    sizes: "calc(100vw - 32px)",
+  });
+
+  const {
+    props: { alt, ...desktopProps },
+  } = getImageProps({
+    src: cover.src,
+    alt: cover.alt,
+    fill: true,
+    priority: true,
+    fetchPriority: "high",
+    sizes: "calc(100vw - 64px)",
+    className: "object-cover object-top",
+  });
+
+  return (
+    <div className="relative aspect-[4/5] w-full overflow-hidden border border-line bg-ink/5 sm:aspect-[16/10]">
+      <picture>
+        <source media="(max-width: 639px)" srcSet={mobileSrcSet} sizes={mobileSizes} />
+        <img alt={alt} {...desktopProps} />
+      </picture>
+    </div>
+  );
+}
 
 type CaseStudyPageProps = {
   params: Promise<{ slug: string }>;
@@ -141,20 +190,11 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             </dl>
           </header>
 
-          {/* Cover plate (16:10) */}
+          {/* Cover plate (4:5 on phones when mobileSrc exists, 16:10 otherwise) */}
           {project.cover ? (
             <section aria-label={`${project.title} preview`} className="nw-grid pb-tight sm:pb-normal">
               <figure className="col-span-full m-0">
-                <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink/5">
-                  <Image
-                    src={project.cover.src}
-                    alt={project.cover.alt}
-                    fill
-                    priority
-                    sizes="(max-width: 639px) calc(100vw - 32px), calc(100vw - 64px)"
-                    className="object-cover object-top"
-                  />
-                </div>
+                <CoverPicture cover={project.cover} />
                 <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">
                   {project.cover.alt}
                 </figcaption>
@@ -205,16 +245,16 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
 
           {/* Craft details */}
           <section aria-labelledby="craft-heading" data-reveal-group className="nw-grid">
-            <div className="col-span-full grid grid-cols-subgrid gap-y-12 border-t border-line py-tight sm:py-normal">
+            <div className="col-span-full grid grid-cols-subgrid gap-y-8 border-t border-line py-tight sm:py-normal lg:gap-y-10">
               <h2
                 id="craft-heading"
                 data-reveal
-                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted"
               >
                 Craft
               </h2>
 
-              <div className="col-span-full flex flex-col gap-14 lg:col-start-5 lg:col-end-13">
+              <div className="col-span-full grid grid-cols-subgrid gap-y-14 lg:gap-y-20">
                 {caseStudy.craft.map((item) => {
                   const plate =
                     item.plate !== undefined &&
@@ -222,36 +262,53 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                       ? project.plates?.[item.plate]
                       : undefined;
 
+                  if (!plate) {
+                    return (
+                      <div
+                        key={item.title}
+                        data-reveal
+                        className="col-span-full flex max-w-[60ch] flex-col gap-3 lg:col-start-5 lg:col-end-12"
+                      >
+                        <h3 className="m-0 text-m-display font-medium leading-[1.3] tracking-[-0.01em] text-ink">
+                          {item.title}
+                        </h3>
+                        <p className="m-0 text-body leading-[1.6] text-muted">{item.body}</p>
+                      </div>
+                    );
+                  }
+
                   return (
-                    <div key={item.title} data-reveal className="flex flex-col gap-6">
-                      <div className="flex max-w-[60ch] flex-col gap-3">
+                    <div
+                      key={item.title}
+                      data-reveal
+                      className="col-span-full grid grid-cols-subgrid items-start gap-y-6"
+                    >
+                      <div className="col-span-full flex max-w-[60ch] flex-col gap-3 lg:sticky lg:top-24 lg:col-start-1 lg:col-end-5">
                         <h3 className="m-0 text-m-display font-medium leading-[1.3] tracking-[-0.01em] text-ink">
                           {item.title}
                         </h3>
                         <p className="m-0 text-body leading-[1.6] text-muted">{item.body}</p>
                       </div>
 
-                      {plate ? (
-                        <figure className="m-0">
-                          <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink/5">
-                            <Image
-                              src={plate.src}
-                              alt={plate.alt}
-                              fill
-                              sizes="(max-width: 1023px) calc(100vw - 32px), 66vw"
-                              className="object-cover object-top"
-                            />
-                          </div>
-                          <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">
-                            {plate.label ? (
-                              <span className="font-mono text-xs-floor uppercase tracking-[0.06em] text-ink">
-                                {plate.label} ·{" "}
-                              </span>
-                            ) : null}
-                            {plate.alt}
-                          </figcaption>
-                        </figure>
-                      ) : null}
+                      <figure className="col-span-full m-0 lg:col-start-5 lg:col-end-13">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink/5">
+                          <Image
+                            src={plate.src}
+                            alt={plate.alt}
+                            fill
+                            sizes="(max-width: 1023px) calc(100vw - 32px), 66vw"
+                            className="object-cover object-top"
+                          />
+                        </div>
+                        <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">
+                          {plate.label ? (
+                            <span className="font-mono text-xs-floor uppercase tracking-[0.06em] text-ink">
+                              {plate.label} ·{" "}
+                            </span>
+                          ) : null}
+                          {plate.alt}
+                        </figcaption>
+                      </figure>
                     </div>
                   );
                 })}
@@ -304,7 +361,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
               <div className="col-span-full border-t border-line py-2">
                 <Link
                   href={`/work/${nextStudy.project.slug}`}
-                  className="nw-wipe grid grid-cols-4 items-end gap-x-gutter gap-y-4 py-tight sm:grid-cols-6 sm:py-[calc(var(--gutter)*3)] lg:grid-cols-12 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent-text"
+                  className="nw-wipe nw-wipe-bleed grid grid-cols-4 items-end gap-x-gutter gap-y-4 py-tight sm:grid-cols-6 sm:py-[calc(var(--gutter)*3)] lg:grid-cols-12 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent-text"
                 >
                   <span className="col-span-full nw-wipe-muted font-mono text-xs-floor uppercase tracking-[0.06em] text-muted">
                     {nextStudy.label}

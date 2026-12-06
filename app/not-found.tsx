@@ -12,10 +12,10 @@ export default function NotFound() {
     <>
       <main
         id="main"
-        className="nw-grid min-h-[calc(100svh-5rem)] content-center gap-y-8 pt-28 pb-16"
+        className="nw-grid min-h-[calc(100svh-5rem)] content-start gap-y-8 pt-28 pb-16 sm:pt-36 lg:content-center"
       >
-        <div className="col-span-full lg:col-start-5 lg:col-end-11">
-          <NotFoundOwl className="h-auto w-[clamp(140px,22vw,240px)]" />
+        <div className="col-span-full lg:col-start-1 lg:col-end-9">
+          <NotFoundOwl className="h-auto w-[clamp(140px,22vw,240px)] -translate-x-[3.26%]" />
           <h1 className="mt-10 mb-0 text-xl-display font-semibold leading-[0.95] tracking-[-0.035em] text-ink">
             Illegal move.
           </h1>

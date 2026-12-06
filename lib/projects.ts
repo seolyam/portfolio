@@ -22,6 +22,7 @@ export type ProjectListing = "selected" | "also";
 
 export type Cover = {
   src: string;
+  mobileSrc?: string;
   alt: string;
 };
 
@@ -81,6 +82,7 @@ export const projects: Project[] = [
     summary: "Order system, AI intake from customer chats, 3D customizer",
     cover: {
       src: "/images/artnme-plate.jpg",
+      mobileSrc: "/images/artnme-home-m.jpg",
       alt: "The Art N Me homepage: a digital print studio hero beside a jersey proof.",
     },
     caseStudy: {
@@ -92,15 +94,17 @@ export const projects: Project[] = [
         {
           title: "Order system and storefront",
           body: "Built the full-stack order management system and public site with Next.js, TypeScript, Supabase and Drizzle ORM: quotes, a live order board, payment ledger, staff roles, reports and customer tracking links.",
-          plate: 0,
+          plate: 1,
         },
         {
           title: "3D apparel customizer",
           body: "Developed an interactive 3D apparel customizer with React Three Fiber and Three.js so users can upload graphics, configure colors and export 360° designs.",
+          plate: 2,
         },
         {
           title: "Guarded AI intake and evals",
           body: "Integrated AI features with the AI SDK and Vercel AI Gateway: staff paste a customer chat in English, Tagalog or Hiligaynon for a prefilled order, web quotes are triaged into priced items, artwork is checked before print, and a read-only assistant answers questions over the shop's reports. Live evals track every change.",
+          plate: 3,
         },
       ],
       outcome:
@@ -131,6 +135,22 @@ export const projects: Project[] = [
       {
         src: "/images/artnme-plate.jpg",
         alt: "The Art N Me homepage: a digital print studio hero beside a jersey proof.",
+        label: "Home",
+      },
+      {
+        src: "/images/artnme-portfolio.jpg",
+        alt: 'The Art N Me portfolio page: a "Real client work. Studio-grade output." heading above finished shirts and sublimated jerseys from production batches.',
+        label: "Storefront",
+      },
+      {
+        src: "/images/artnme-customizer.jpg",
+        alt: "The Art N Me 3D studio: an interactive white 3D T-shirt on a grid stage with Front and Back toggles beside a Design Wizard panel for blank colors and artwork.",
+        label: "3D customizer",
+      },
+      {
+        src: "/images/artnme-quote.jpg",
+        alt: 'The Art N Me quote page: a "Get a quote." three-step guide beside a Job Ticket form with a nine-item product grid, quantity selector and project details.',
+        label: "Quote intake",
       },
     ],
   },
@@ -141,6 +161,7 @@ export const projects: Project[] = [
     summary: "Community site, 3D dressing room, two-way game sync",
     cover: {
       src: "/images/eclipse-web-home.jpg",
+      mobileSrc: "/images/eclipse-web-home-m.jpg",
       alt: 'The Eclipse Web homepage: "A wardrobe for World of Warcraft" over game artwork, with Download and Community Gallery buttons.',
     },
     pairedSlug: "eclipse",
@@ -289,6 +310,7 @@ export const projects: Project[] = [
     summary: "Events and project showcase for a 550+ member chapter",
     cover: {
       src: "/images/gdgoc-home.jpg",
+      mobileSrc: "/images/gdgoc-home-m.jpg",
       alt: "The GDGoC Events homepage: Google Developer Groups on Campus, University of St. La Salle, with 550+ members, 20+ events and 5+ projects.",
     },
     caseStudy: {
@@ -300,10 +322,12 @@ export const projects: Project[] = [
         {
           title: "Chapter web ecosystem",
           body: "Architected and built the chapter's web platform with Next.js, TypeScript, Tailwind CSS and Framer Motion to serve 550+ members and 1,000+ participants across 20+ events.",
+          plate: 0,
         },
         {
           title: "Internal tools and project showcase",
           body: "Delivered internal tools and the project showcase end to end, from responsive interfaces to the services behind them, featuring 5+ projects.",
+          plate: 1,
         },
       ],
       outcome:
@@ -325,6 +349,18 @@ export const projects: Project[] = [
       { value: "5+", label: "projects" },
     ],
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    plates: [
+      {
+        src: "/images/gdgoc-events.jpg",
+        alt: "The GDGoC Events page: a searchable, filterable grid of chapter events with posters, dates, venues and Learn more buttons.",
+        label: "Events",
+      },
+      {
+        src: "/images/gdgoc-projects.jpg",
+        alt: 'The GDGoC Projects page: "Crafted Projects for the Community" above dark showcase cards for student builds including Quandary Countdown Website, The Capitol and Project Dagtaan.',
+        label: "Projects",
+      },
+    ],
   },
   {
     slug: "umamin",
@@ -333,6 +369,7 @@ export const projects: Project[] = [
     summary: "Encrypted anonymous messages, through 3M+ users",
     cover: {
       src: "/images/umamin-home.jpg",
+      mobileSrc: "/images/umamin-home-m.jpg",
       alt: 'The Umamin homepage: "Say what you actually think." beside example anonymous posts, above 2022, 3M+, AES-256 and No ads.',
     },
     credit: "Built by the Omsimos team; I ran QA and shipped feature updates.",

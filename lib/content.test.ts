@@ -58,6 +58,12 @@ describe("projects", () => {
         existsSync(join(process.cwd(), "public", project.cover!.src)),
         `${project.slug} cover file ${project.cover!.src}`,
       ).toBe(true);
+      if (project.cover!.mobileSrc) {
+        expect(
+          existsSync(join(process.cwd(), "public", project.cover!.mobileSrc)),
+          `${project.slug} mobile cover file ${project.cover!.mobileSrc}`,
+        ).toBe(true);
+      }
       expect(project.cover!.alt.length, `${project.slug} cover alt`).toBeGreaterThan(20);
 
       expect(project.caseStudy, `${project.slug} caseStudy`).toBeDefined();
@@ -126,10 +132,17 @@ describe("projects", () => {
     }
   });
 
-  it("shows Eclipse and Eclipse Web in pictures", () => {
-    for (const title of ["Eclipse", "Eclipse Web"]) {
-      const project = projects.find((p) => p.title === title);
-      expect(project?.plates?.length, title).toBeGreaterThan(1);
+  it("shows Eclipse, Eclipse Web, Art N Me, and GDGoC Events in pictures", () => {
+    for (const slug of ["eclipse", "eclipse-web", "art-n-me", "gdgoc-events"]) {
+      const project = projects.find((p) => p.slug === slug);
+      expect(project?.plates?.length, slug).toBeGreaterThan(1);
+    }
+  });
+
+  it("provides mobile art-direction covers for portrait-cropped case studies", () => {
+    for (const slug of ["art-n-me", "eclipse-web", "gdgoc-events", "umamin"]) {
+      const project = projects.find((p) => p.slug === slug);
+      expect(project?.cover?.mobileSrc, slug).toBeTruthy();
     }
   });
 });

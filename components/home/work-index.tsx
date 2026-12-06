@@ -43,11 +43,14 @@ export function WorkIndex() {
               key={project.slug}
               data-reveal
               data-peek-src={project.cover?.src}
-              className={`nw-wipe border-b ${
+              className={`border-b ${
                 isPairedWithNext ? "border-b-transparent" : "border-b-line"
               }`}
             >
-              <Link href={`/work/${project.slug}`} className="work-row-link">
+              <Link
+                href={`/work/${project.slug}`}
+                className="nw-wipe nw-wipe-bleed work-row-link"
+              >
                 <span className="work-row-n nw-wipe-muted font-mono text-xs-floor tracking-[0.02em] text-muted tabular-nums">
                   {number}
                 </span>
