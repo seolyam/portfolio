@@ -124,6 +124,17 @@ describe("projects", () => {
     }
   });
 
+  it("gives every cover and plate a caption", () => {
+    for (const project of projects) {
+      if (project.cover) {
+        expect(project.cover.caption?.trim().length, `${project.slug} cover caption`).toBeGreaterThan(0);
+      }
+      for (const plate of project.plates ?? []) {
+        expect(plate.caption?.trim().length, `${project.slug} plate ${plate.src} caption`).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it("labels each figure of a slideshow, so its controls can name them", () => {
     for (const project of projects.filter((p) => (p.plates?.length ?? 0) > 1)) {
       for (const plate of project.plates!) {

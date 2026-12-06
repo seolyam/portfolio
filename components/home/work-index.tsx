@@ -12,7 +12,7 @@ export function WorkIndex() {
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="nw-grid pt-[calc(var(--gutter)*2)] pb-[calc(var(--gutter)*3)] lg:pb-[calc(var(--gutter)*2.5)]"
+      className="nw-grid pt-[calc(var(--gutter)*2)] pb-[calc(var(--gutter)*1)]"
     >
       <h2
         id="work-heading"

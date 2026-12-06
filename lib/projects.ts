@@ -24,6 +24,7 @@ export type Cover = {
   src: string;
   mobileSrc?: string;
   alt: string;
+  caption?: string;
 };
 
 export type CraftDetail = {
@@ -44,6 +45,7 @@ export type CaseStudy = {
 export type Plate = {
   src: string;
   alt: string;
+  caption?: string;
   /** Short name for a slideshow's controls (e.g. "Wardrobe"); needed when there are several. */
   label?: string;
 };
@@ -84,6 +86,7 @@ export const projects: Project[] = [
       src: "/images/artnme-plate.jpg",
       mobileSrc: "/images/artnme-home-m.jpg",
       alt: "The Art N Me homepage: a digital print studio hero beside a jersey proof.",
+      caption: "Live in production for a working print shop in Silay City.",
     },
     caseStudy: {
       context:
@@ -135,21 +138,25 @@ export const projects: Project[] = [
       {
         src: "/images/artnme-plate.jpg",
         alt: "The Art N Me homepage: a digital print studio hero beside a jersey proof.",
+        caption: "Live in production for a working print shop in Silay City.",
         label: "Home",
       },
       {
         src: "/images/artnme-portfolio.jpg",
         alt: 'The Art N Me portfolio page: a "Real client work. Studio-grade output." heading above finished shirts and sublimated jerseys from production batches.',
+        caption: "The storefront customers browse first: 79 real production pieces, filterable by print process.",
         label: "Storefront",
       },
       {
         src: "/images/artnme-customizer.jpg",
         alt: "The Art N Me 3D studio: an interactive white 3D T-shirt on a grid stage with Front and Back toggles beside a Design Wizard panel for blank colors and artwork.",
+        caption: "Customers pick a blank, place their artwork and export a 360° design in the browser before staff see the order.",
         label: "3D customizer",
       },
       {
         src: "/images/artnme-quote.jpg",
         alt: 'The Art N Me quote page: a "Get a quote." three-step guide beside a Job Ticket form with a nine-item product grid, quantity selector and project details.',
+        caption: "Every web quote lands here. AI triages it into items, but code sets the price and staff approve the save.",
         label: "Quote intake",
       },
     ],
@@ -163,6 +170,7 @@ export const projects: Project[] = [
       src: "/images/eclipse-web-home.jpg",
       mobileSrc: "/images/eclipse-web-home-m.jpg",
       alt: 'The Eclipse Web homepage: "A wardrobe for World of Warcraft" over game artwork, with Download and Community Gallery buttons.',
+      caption: "The official site for the Eclipse community, built from the first commit.",
     },
     pairedSlug: "eclipse",
     caseStudy: {
@@ -208,21 +216,25 @@ export const projects: Project[] = [
       {
         src: "/images/eclipse-web-home.jpg",
         alt: 'The Eclipse Web homepage: "A wardrobe for World of Warcraft" over game artwork, with Download and Community Gallery buttons.',
+        caption: "The official site for the Eclipse community, built from the first commit.",
         label: "Home",
       },
       {
         src: "/images/eclipse-web-gallery.jpg",
         alt: "The Community Gallery: player-published looks as cards with in-game pictures, filters for class, race and armor, and Copy code buttons.",
+        caption: "Looks published from the game arrive with in-game pictures and a look code anyone can copy.",
         label: "Gallery",
       },
       {
         src: "/images/eclipse-web-dressing-room.jpg",
         alt: "The Dressing room: a 3D character holding two flaming greatswords between two columns of equipment slots, each naming its item.",
+        caption: "Try any item in 3D on the site, then send the look straight to the game.",
         label: "Dressing room",
       },
       {
         src: "/images/eclipse-web-mounts.jpg",
         alt: "The Mounts page: a searchable grid of 638 animated mounts, filterable by flying and ground.",
+        caption: "638 animated mounts, searchable and filterable by flying and ground.",
         label: "Mounts",
       },
     ],
@@ -235,6 +247,7 @@ export const projects: Project[] = [
     cover: {
       src: "/images/eclipse-wardrobe.jpg",
       alt: "The Eclipse overlay's Wardrobe: slot buttons around a character preview and a grid of head appearances, 2,687 for that slot.",
+      caption: "2,687 appearances for one slot. Eclipse changes how a character looks, never what it can do.",
     },
     credit: "Created by Kirazul; I co-maintain it.",
     pairedSlug: "eclipse-web",
@@ -288,16 +301,19 @@ export const projects: Project[] = [
       {
         src: "/images/eclipse-wardrobe.jpg",
         alt: "The Eclipse overlay's Wardrobe: slot buttons around a character preview and a grid of head appearances, 2,687 for that slot.",
+        caption: "2,687 appearances for one slot. Eclipse changes how a character looks, never what it can do.",
         label: "Wardrobe",
       },
       {
         src: "/images/eclipse-loadout.jpg",
         alt: "The Eclipse Loadout page: saved looks on the left, a Showcase and Share bar, and the current look on a character stage.",
+        caption: "Saved looks back up to Your sets on the website through the two-way sync.",
         label: "Loadout",
       },
       {
         src: "/images/eclipse-spells.jpg",
         alt: "The Eclipse Spells page: Blizzard set to look like Emberfall, with spell visuals and colours listed to choose from.",
+        caption: "Spell visuals swap on the client: here Blizzard plays as Emberfall.",
         label: "Spells",
       },
     ],
@@ -312,6 +328,7 @@ export const projects: Project[] = [
       src: "/images/gdgoc-home.jpg",
       mobileSrc: "/images/gdgoc-home-m.jpg",
       alt: "The GDGoC Events homepage: Google Developer Groups on Campus, University of St. La Salle, with 550+ members, 20+ events and 5+ projects.",
+      caption: "The chapter's front door for 550+ members, with members, events and projects counted up front.",
     },
     caseStudy: {
       context:
@@ -353,11 +370,13 @@ export const projects: Project[] = [
       {
         src: "/images/gdgoc-events.jpg",
         alt: "The GDGoC Events page: a searchable, filterable grid of chapter events with posters, dates, venues and Learn more buttons.",
+        caption: "20+ events, searchable and filterable by type, each with its poster, date and venue.",
         label: "Events",
       },
       {
         src: "/images/gdgoc-projects.jpg",
         alt: 'The GDGoC Projects page: "Crafted Projects for the Community" above dark showcase cards for student builds including Quandary Countdown Website, The Capitol and Project Dagtaan.',
+        caption: "Student and chapter builds showcased in one place.",
         label: "Projects",
       },
     ],
@@ -371,6 +390,7 @@ export const projects: Project[] = [
       src: "/images/umamin-home.jpg",
       mobileSrc: "/images/umamin-home-m.jpg",
       alt: 'The Umamin homepage: "Say what you actually think." beside example anonymous posts, above 2022, 3M+, AES-256 and No ads.',
+      caption: "A platform with 3M+ users. My part: QA and shipped features.",
     },
     credit: "Built by the Omsimos team; I ran QA and shipped feature updates.",
     caseStudy: {

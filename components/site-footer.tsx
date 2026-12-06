@@ -27,6 +27,9 @@ export function SiteFooter({ id }: { id?: string }) {
             className="nw-inline-link min-h-11 py-2 text-m-display font-medium tracking-[-0.01em] text-ink"
           >
             {site.email}
+            <span className="nw-inline-arrow nw-inline-arrow-right" aria-hidden="true">
+              &#x2192;
+            </span>
           </a>
           <CopyButton value={site.email} label="email address" />
         </div>

@@ -192,11 +192,11 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
 
           {/* Cover plate (4:5 on phones when mobileSrc exists, 16:10 otherwise) */}
           {project.cover ? (
-            <section aria-label={`${project.title} preview`} className="nw-grid pb-tight sm:pb-normal">
+            <section aria-label={`${project.title} preview`} className="nw-grid pb-12 sm:pb-16">
               <figure className="col-span-full m-0">
                 <CoverPicture cover={project.cover} />
                 <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">
-                  {project.cover.alt}
+                  {project.cover.caption ?? project.cover.alt}
                 </figcaption>
               </figure>
             </section>
@@ -204,17 +204,17 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
 
           {/* Context & role */}
           <section aria-labelledby="context-heading" data-reveal-group className="nw-grid">
-            <div className="col-span-full grid grid-cols-subgrid gap-y-4 border-t border-line py-tight">
+            <div className="col-span-full grid grid-cols-subgrid items-start gap-y-4 border-t border-line py-tight sm:py-20">
               <h2
                 id="context-heading"
                 data-reveal
-                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:sticky lg:top-24 lg:col-start-1 lg:col-end-5 lg:pt-1"
               >
                 Context
               </h2>
               <div
                 data-reveal
-                className="col-span-full flex max-w-[60ch] flex-col gap-5 lg:col-start-5 lg:col-end-12"
+                className="col-span-full flex max-w-[60ch] flex-col gap-5 lg:col-start-5 lg:col-end-13"
               >
                 <p className="m-0 text-body leading-[1.6] text-ink">{caseStudy.context}</p>
                 <p className="m-0 text-body leading-[1.6] text-muted">{caseStudy.role}</p>
@@ -225,17 +225,17 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
           {/* The idea (omitted when absent, e.g. Umamin) */}
           {caseStudy.idea ? (
             <section aria-labelledby="idea-heading" data-reveal-group className="nw-grid">
-              <div className="col-span-full grid grid-cols-subgrid gap-y-4 border-t border-line py-tight sm:py-normal">
+              <div className="col-span-full grid grid-cols-subgrid items-start gap-y-4 border-t border-line py-tight sm:py-20">
                 <h2
                   id="idea-heading"
                   data-reveal
-                  className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+                  className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:sticky lg:top-24 lg:col-start-1 lg:col-end-5 lg:pt-2"
                 >
                   The idea
                 </h2>
                 <p
                   data-reveal
-                  className="col-span-full m-0 max-w-[34ch] text-l-display font-medium leading-[1.15] tracking-[-0.02em] text-ink lg:col-start-5 lg:col-end-12"
+                  className="col-span-full m-0 max-w-[38ch] text-l-display font-medium leading-[1.15] tracking-[-0.02em] text-ink lg:col-start-5 lg:col-end-13"
                 >
                   {caseStudy.idea}
                 </p>
@@ -245,34 +245,34 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
 
           {/* Craft details */}
           <section aria-labelledby="craft-heading" data-reveal-group className="nw-grid">
-            <div className="col-span-full grid grid-cols-subgrid gap-y-8 border-t border-line py-tight sm:py-normal lg:gap-y-10">
-              <h2
-                id="craft-heading"
-                data-reveal
-                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted"
-              >
-                Craft
-              </h2>
+            <div className="col-span-full grid grid-cols-subgrid gap-y-14 border-t border-line py-tight sm:py-20 lg:gap-y-20">
+              {caseStudy.craft.map((item, index) => {
+                const plate =
+                  item.plate !== undefined &&
+                  project.plates?.[item.plate]?.src !== project.cover?.src
+                    ? project.plates?.[item.plate]
+                    : undefined;
 
-              <div className="col-span-full grid grid-cols-subgrid gap-y-14 lg:gap-y-20">
-                {caseStudy.craft.map((item) => {
-                  const plate =
-                    item.plate !== undefined &&
-                    project.plates?.[item.plate]?.src !== project.cover?.src
-                      ? project.plates?.[item.plate]
-                      : undefined;
-
-                  if (!plate) {
+                if (!plate) {
+                  if (index === 0) {
                     return (
                       <div
                         key={item.title}
                         data-reveal
-                        className="col-span-full flex max-w-[60ch] flex-col gap-3 lg:col-start-5 lg:col-end-12"
+                        className="col-span-full grid grid-cols-subgrid items-start gap-y-4"
                       >
-                        <h3 className="m-0 text-m-display font-medium leading-[1.3] tracking-[-0.01em] text-ink">
-                          {item.title}
-                        </h3>
-                        <p className="m-0 text-body leading-[1.6] text-muted">{item.body}</p>
+                        <h2
+                          id="craft-heading"
+                          className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:sticky lg:top-24 lg:col-start-1 lg:col-end-5 lg:pt-1"
+                        >
+                          Craft
+                        </h2>
+                        <div className="col-span-full flex max-w-[60ch] flex-col gap-3 lg:col-start-5 lg:col-end-13">
+                          <h3 className="m-0 text-m-display font-medium leading-[1.3] tracking-[-0.01em] text-ink">
+                            {item.title}
+                          </h3>
+                          <p className="m-0 text-body leading-[1.6] text-muted">{item.body}</p>
+                        </div>
                       </div>
                     );
                   }
@@ -281,48 +281,69 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                     <div
                       key={item.title}
                       data-reveal
-                      className="col-span-full grid grid-cols-subgrid items-start gap-y-6"
+                      className="col-span-full flex max-w-[60ch] flex-col gap-3 lg:col-start-5 lg:col-end-13"
                     >
-                      <div className="col-span-full flex max-w-[60ch] flex-col gap-3 lg:sticky lg:top-24 lg:col-start-1 lg:col-end-5">
-                        <h3 className="m-0 text-m-display font-medium leading-[1.3] tracking-[-0.01em] text-ink">
-                          {item.title}
-                        </h3>
-                        <p className="m-0 text-body leading-[1.6] text-muted">{item.body}</p>
-                      </div>
-
-                      <figure className="col-span-full m-0 lg:col-start-5 lg:col-end-13">
-                        <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink/5">
-                          <Image
-                            src={plate.src}
-                            alt={plate.alt}
-                            fill
-                            sizes="(max-width: 1023px) calc(100vw - 32px), 66vw"
-                            className="object-cover object-top"
-                          />
-                        </div>
-                        <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">
-                          {plate.label ? (
-                            <span className="font-mono text-xs-floor uppercase tracking-[0.06em] text-ink">
-                              {plate.label} ·{" "}
-                            </span>
-                          ) : null}
-                          {plate.alt}
-                        </figcaption>
-                      </figure>
+                      <h3 className="m-0 text-m-display font-medium leading-[1.3] tracking-[-0.01em] text-ink">
+                        {item.title}
+                      </h3>
+                      <p className="m-0 text-body leading-[1.6] text-muted">{item.body}</p>
                     </div>
                   );
-                })}
-              </div>
+                }
+
+                return (
+                  <div
+                    key={item.title}
+                    data-reveal
+                    className="col-span-full grid grid-cols-subgrid items-start gap-y-6"
+                  >
+                    <div className="col-span-full flex max-w-[60ch] flex-col gap-3 lg:sticky lg:top-24 lg:col-start-1 lg:col-end-5">
+                      {index === 0 ? (
+                        <h2
+                          id="craft-heading"
+                          className="m-0 mb-2 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted"
+                        >
+                          Craft
+                        </h2>
+                      ) : null}
+                      <h3 className="m-0 text-m-display font-medium leading-[1.3] tracking-[-0.01em] text-ink">
+                        {item.title}
+                      </h3>
+                      <p className="m-0 text-body leading-[1.6] text-muted">{item.body}</p>
+                    </div>
+
+                    <figure className="col-span-full m-0 lg:col-start-5 lg:col-end-13">
+                      <div className="relative aspect-[4/5] w-full overflow-hidden border border-line bg-ink/5 sm:aspect-[16/10]">
+                        <Image
+                          src={plate.src}
+                          alt={plate.alt}
+                          fill
+                          sizes="(max-width: 639px) 180vw, (max-width: 1023px) calc(100vw - 32px), 66vw"
+                          className="object-cover object-top-left sm:object-top"
+                        />
+                      </div>
+                      <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">
+                        {plate.label ? (
+                          <span className="font-mono text-xs-floor uppercase tracking-[0.06em] text-ink">
+                            {plate.label} ·{" "}
+                          </span>
+                        ) : null}
+                        {plate.caption ?? plate.alt}
+                      </figcaption>
+                    </figure>
+                  </div>
+                );
+              })}
             </div>
           </section>
 
           {/* Outcome & metrics */}
           <section aria-labelledby="outcome-heading" data-reveal-group className="nw-grid">
-            <div className="col-span-full grid grid-cols-subgrid gap-y-6 border-t border-line py-tight sm:py-normal">
+            <div className="col-span-full grid grid-cols-subgrid items-start gap-y-6 border-t border-line py-tight sm:py-20">
               <h2
                 id="outcome-heading"
                 data-reveal
-                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:col-span-4"
+                className="col-span-full m-0 font-mono text-xs-floor font-medium uppercase tracking-[0.06em] text-muted lg:sticky lg:top-24 lg:col-start-1 lg:col-end-5 lg:pt-1"
               >
                 Outcome
               </h2>

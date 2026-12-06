@@ -439,25 +439,29 @@ html.intro-js .nw-intro-curtain {
   height: 2px;
   background-color: var(--accent-text);
   transform: scaleX(0);
-  transform-origin: right;
+  transform-origin: left;
   transition: transform var(--d-base) var(--ease-out);
 }
 
 .nw-inline-link:hover::after,
 .nw-inline-link:focus-visible::after {
   transform: scaleX(1);
-  transform-origin: left;
 }
 
 .nw-inline-arrow {
   display: inline-block;
-  margin-left: 0.25em;
+  margin-left: 0.3em;
   transition: transform var(--d-base) var(--ease-out);
 }
 
 .nw-inline-link:hover .nw-inline-arrow,
 .nw-inline-link:focus-visible .nw-inline-arrow {
-  transform: translate(2px, -2px);
+  transform: translate(3px, -3px);
+}
+
+.nw-inline-link:hover .nw-inline-arrow-right,
+.nw-inline-link:focus-visible .nw-inline-arrow-right {
+  transform: translateX(3px);
 }
 
 /* Inline prose link: text-decoration underline with 44px tap height that never expands line-height */
@@ -764,8 +768,15 @@ html.intro-js .nw-intro-curtain {
     transform: none;
   }
 
+  .nw-inline-link::after,
+  .nw-inline-arrow {
+    transition: none;
+  }
+
   .nw-inline-link:hover .nw-inline-arrow,
   .nw-inline-link:focus-visible .nw-inline-arrow,
+  .nw-inline-link:hover .nw-inline-arrow-right,
+  .nw-inline-link:focus-visible .nw-inline-arrow-right,
   .nw-wipe:hover .work-row-go,
   .nw-wipe:focus-within .work-row-go,
   .nw-wipe:focus-visible .work-row-go {
