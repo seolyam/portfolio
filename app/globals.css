@@ -532,6 +532,32 @@ html.intro-js .nw-intro-curtain {
   padding-inline: var(--wipe-pad);
 }
 
+/* Section titles in the hero's voice: uppercase, heavy, tight. Wraps (balanced) on phones.
+   In the components layer so a text-* utility can resize one instance (e.g. the 404 headline). */
+@layer components {
+.nw-section-title {
+  margin: 0;
+  font-size: clamp(3rem, 1rem + 9vw, 10rem);
+  font-weight: 600;
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.nw-section-count {
+  margin-left: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  vertical-align: top;
+  color: var(--muted);
+}
+}
+
 /* Hero display grid matching approved mockup */
 .hero-section {
   min-height: 100svh;

@@ -7,10 +7,9 @@ type HighlightNumber = {
 
 const numbers: HighlightNumber[] = [
   {
-    value: "0",
-    label: "prices changed by prompt injection across the AI evals",
-    source: ["Art N Me", "AI intake"],
-    accent: true,
+    value: "3M+",
+    label: "users on a platform I tested and shipped features for",
+    source: ["Umamin", "QA, contributor"],
   },
   {
     value: "1,000+",
@@ -23,9 +22,10 @@ const numbers: HighlightNumber[] = [
     source: ["GDGoC USLS", "lead developer"],
   },
   {
-    value: "3M+",
-    label: "users on a platform I tested and shipped features for",
-    source: ["Umamin", "QA, contributor"],
+    value: "0",
+    label: "prices changed by prompt injection across the AI evals",
+    source: ["Art N Me", "AI intake"],
+    accent: true,
   },
 ];
 

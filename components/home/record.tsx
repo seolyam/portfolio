@@ -5,11 +5,7 @@ export function Record() {
   const degree = education[0];
   return (
     <section aria-labelledby="record-title" className="nw-grid gap-y-8 pt-4 pb-tight sm:pt-[calc(var(--gutter)*1)]">
-      <h2
-        id="record-title"
-        data-reveal
-        className="col-span-full m-0 text-l-display font-medium leading-[1.1] tracking-normal text-ink"
-      >
+      <h2 id="record-title" data-reveal className="nw-section-title col-span-full">
         Record
       </h2>
       <ol data-reveal-group className="col-span-full m-0 list-none p-0">

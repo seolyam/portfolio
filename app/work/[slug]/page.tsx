@@ -14,13 +14,13 @@ import {
 function CoverPicture({ cover }: { cover: Cover }) {
   if (!cover.mobileSrc) {
     return (
-      <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink/5">
+      <div className="relative aspect-[16/10] max-h-[88svh] w-full overflow-hidden border-y border-line bg-ink/5">
         <Image
           src={cover.src}
           alt={cover.alt}
           fill
           priority
-          sizes="(max-width: 639px) calc(100vw - 32px), calc(100vw - 64px)"
+          sizes="100vw"
           className="object-cover object-top"
         />
       </div>
@@ -34,7 +34,7 @@ function CoverPicture({ cover }: { cover: Cover }) {
     alt: cover.alt,
     fill: true,
     priority: true,
-    sizes: "calc(100vw - 32px)",
+    sizes: "100vw",
   });
 
   const {
@@ -45,12 +45,12 @@ function CoverPicture({ cover }: { cover: Cover }) {
     fill: true,
     priority: true,
     fetchPriority: "high",
-    sizes: "calc(100vw - 64px)",
+    sizes: "100vw",
     className: "object-cover object-top",
   });
 
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden border border-line bg-ink/5 sm:aspect-[16/10]">
+    <div className="relative aspect-[4/5] max-h-[88svh] w-full overflow-hidden border-y border-line bg-ink/5 sm:aspect-[16/10]">
       <picture>
         <source media="(max-width: 639px)" srcSet={mobileSrcSet} sizes={mobileSizes} />
         <img alt={alt} {...desktopProps} />
@@ -190,12 +190,12 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             </dl>
           </header>
 
-          {/* Cover plate (4:5 on phones when mobileSrc exists, 16:10 otherwise) */}
+          {/* Full-bleed cover plate (4:5 on phones when mobileSrc exists, 16:10 otherwise; capped at 88svh) */}
           {project.cover ? (
-            <section aria-label={`${project.title} preview`} className="nw-grid pb-12 sm:pb-16">
-              <figure className="col-span-full m-0">
+            <section aria-label={`${project.title} preview`} className="pb-12 sm:pb-16">
+              <figure className="m-0">
                 <CoverPicture cover={project.cover} />
-                <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">
+                <figcaption className="mt-3 max-w-[calc(65ch+var(--gutter)*2)] px-gutter text-s leading-[1.5] text-muted">
                   {project.cover.caption ?? project.cover.alt}
                 </figcaption>
               </figure>
@@ -313,13 +313,13 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                     </div>
 
                     <figure className="col-span-full m-0 lg:col-start-5 lg:col-end-13">
-                      <div className="relative aspect-[4/5] w-full overflow-hidden border border-line bg-ink/5 sm:aspect-[16/10]">
+                      <div className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-ink/5">
                         <Image
                           src={plate.src}
                           alt={plate.alt}
                           fill
-                          sizes="(max-width: 639px) 180vw, (max-width: 1023px) calc(100vw - 32px), 66vw"
-                          className="object-cover object-top-left sm:object-top"
+                          sizes="(max-width: 1023px) calc(100vw - 32px), 66vw"
+                          className="object-cover object-top"
                         />
                       </div>
                       <figcaption className="mt-3 max-w-[65ch] text-s leading-[1.5] text-muted">

@@ -33,13 +33,19 @@ export function NotFoundOwl({ className }: { className?: string }) {
       gsap.set(lidR, { attr: { points: OWL_LIDS[currentTheme].right } });
       gsap.set([pupilL, pupilR], { x: 0, y: 0 });
     } else {
+      // The owl keeps looking around for the missing page: one glance left-right-centre, then a
+      // pause, forever. Only the pupils loop, so theme changes can still retarget the lids.
+      const glance = gsap
+        .timeline({ repeat: -1, repeatDelay: 2.6 })
+        .to([pupilL, pupilR], { x: -3.5, duration: 0.3, ease: "power2.inOut" })
+        .to([pupilL, pupilR], { x: 3.5, duration: 0.35, ease: "power2.inOut" }, "+=0.05")
+        .to([pupilL, pupilR], { x: 0, duration: 0.25, ease: "power2.out" }, "+=0.03");
+
       tl = gsap
         .timeline()
         .to(lidL, { attr: { points: OWL_LIDS[currentTheme].left }, duration: 0.5, ease: "power3.out" }, 0.15)
         .to(lidR, { attr: { points: OWL_LIDS[currentTheme].right }, duration: 0.5, ease: "power3.out" }, 0.15)
-        .to([pupilL, pupilR], { x: -3.5, duration: 0.3, ease: "power2.inOut" }, 0.65)
-        .to([pupilL, pupilR], { x: 3.5, duration: 0.35, ease: "power2.inOut" }, 1.0)
-        .to([pupilL, pupilR], { x: 0, duration: 0.25, ease: "power2.out" }, 1.38);
+        .add(glance, 0.65);
     }
 
     const observer = new MutationObserver(() => {

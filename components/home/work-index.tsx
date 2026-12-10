@@ -14,19 +14,10 @@ export function WorkIndex() {
       aria-labelledby="work-heading"
       className="nw-grid pt-[calc(var(--gutter)*2)] pb-[calc(var(--gutter)*1)]"
     >
-      <h2
-        id="work-heading"
-        data-reveal
-        className="col-span-3 m-0 mb-7 text-l-display font-medium leading-[1.1] tracking-normal text-ink sm:col-span-4 lg:col-span-8"
-      >
+      <h2 id="work-heading" data-reveal className="nw-section-title col-span-full mb-8 sm:mb-10">
         Selected work
+        <span className="nw-section-count tabular-nums">({selected.length})</span>
       </h2>
-      <span
-        data-reveal
-        className="col-span-1 mb-7 justify-self-end self-end font-mono text-xs-floor tracking-[0.02em] text-muted tabular-nums sm:col-span-2 lg:col-span-4"
-      >
-        ({selected.length})
-      </span>
 
       <ol
         id="work-index-list"
