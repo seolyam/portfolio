@@ -130,7 +130,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             </div>
 
             <div className="col-span-full lg:col-span-10">
-              <h1 className="m-0 text-xl-display font-semibold leading-[0.95] tracking-[-0.035em] text-ink">
+              <h1 className="m-0 text-[clamp(3rem,1rem+8.5vw,10.5rem)] font-semibold leading-[0.88] tracking-[-0.045em] text-ink">
                 {project.title}
               </h1>
               <p className="mt-5 mb-0 max-w-[46ch] text-m-display leading-[1.35] tracking-[-0.01em] text-muted">
@@ -151,7 +151,8 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                   Role
                 </dt>
                 <dd className="m-0 mt-1.5 text-s font-medium text-ink">
-                  {project.role} · {project.status}
+                  {project.role}
+                  {project.status !== "Live" ? ` · ${project.status}` : null}
                 </dd>
               </div>
 

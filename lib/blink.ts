@@ -10,7 +10,7 @@ export const GLANCE_MIN_MS = 4000;
 export const GLANCE_MAX_MS = 6000;
 export const GLANCE_MOVE_S = 0.6;
 export const GLANCE_HOLD_S = 0.4;
-export const GLANCE_MAX_OFFSET = 1.5;
+export const GLANCE_MAX_OFFSET = 3;
 
 /** Next idle blink interval in milliseconds, bounded to [9000, 14000]. */
 export function nextBlinkDelay(random: () => number = Math.random): number {

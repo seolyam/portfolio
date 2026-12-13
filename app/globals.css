@@ -417,6 +417,12 @@ html.intro-js .nw-intro-curtain {
   background-color: var(--accent-text);
 }
 
+/* The current link is already underlined, so its hover thickens the rule instead */
+.nw-link[aria-current]:hover::after,
+.nw-link[aria-current]:focus-visible::after {
+  transform: scaleX(1) scaleY(2.5);
+}
+
 /* Inline underline link with visible baseline rule that wipes to crimson on hover */
 .nw-inline-link {
   position: relative;
@@ -707,6 +713,10 @@ html.intro-js .nw-intro-curtain {
 }
 
 @media (max-width: 639px) {
+  .hero-name {
+    font-size: clamp(4rem, 1.2rem + 17vw, 7.5rem);
+  }
+
   .hero-section {
     min-height: 0;
     align-content: start;

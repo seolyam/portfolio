@@ -275,7 +275,7 @@ export function OwlStage() {
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    // Fine-pointer pupil tracking (max 1.5 px), keeps priority over idle glance.
+    // Fine-pointer pupil tracking (max GLANCE_MAX_OFFSET units), keeps priority over idle glance.
     const finePointer = window.matchMedia("(pointer: fine)").matches;
     let removePointer: (() => void) | null = null;
     if (finePointer && !reduced) {

@@ -20,7 +20,7 @@ export default function NotFound() {
 
         <div className="col-span-full lg:col-start-1 lg:col-end-8 lg:row-start-1">
           <p className="m-0 font-mono text-xs-floor uppercase tracking-[0.06em] text-muted tabular-nums">
-            404 · Illegal move
+            404 · Nothing on watch
           </p>
           <h1 className="nw-section-title mt-6 text-[clamp(3rem,1rem+6.4vw,8rem)]">
             Nothing moves here.

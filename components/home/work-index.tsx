@@ -25,8 +25,6 @@ export function WorkIndex() {
         className="col-span-full m-0 list-none border-t border-line p-0"
       >
         {selected.map((project, index) => {
-          const next = selected[index + 1];
-          const isPairedWithNext = Boolean(project.pairedSlug && next?.slug === project.pairedSlug);
           const number = String(index + 1).padStart(2, "0");
 
           return (
@@ -34,9 +32,7 @@ export function WorkIndex() {
               key={project.slug}
               data-reveal
               data-peek-src={project.cover?.src}
-              className={`border-b ${
-                isPairedWithNext ? "border-b-transparent" : "border-b-line"
-              }`}
+              className="border-b border-b-line"
             >
               <Link
                 href={`/work/${project.slug}`}

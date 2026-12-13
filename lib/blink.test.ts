@@ -9,6 +9,7 @@ import {
   nextGlanceDelay,
   nextGlanceTarget,
 } from "./blink";
+import { OWL_EYES } from "./owl";
 
 describe("blink timing", () => {
   it("always returns a delay within 9-14 s", () => {
@@ -64,5 +65,18 @@ describe("idle glance helpers", () => {
 
     expect(nextGlanceTarget(0)).toEqual({ x: 0, y: 0 });
     expect(nextGlanceTarget(-2)).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe("glance reach", () => {
+  it("moves the pupils far enough to read as a look at hero size", () => {
+    expect(GLANCE_MAX_OFFSET).toBeGreaterThanOrEqual(3);
+  });
+
+  it("keeps each pupil inside its eye at the furthest glance", () => {
+    for (const eye of [OWL_EYES.left, OWL_EYES.right]) {
+      const rest = Math.hypot(eye.pupil.cx - eye.cx, eye.pupil.cy - eye.cy);
+      expect(rest + GLANCE_MAX_OFFSET + eye.pupil.r).toBeLessThanOrEqual(eye.r);
+    }
   });
 });
