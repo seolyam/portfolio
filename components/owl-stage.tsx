@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import {
   BLINK_CLOSE_S,
   BLINK_OPEN_S,
+  GLANCE_FIRST_MS,
   GLANCE_HOLD_S,
   GLANCE_MAX_OFFSET,
   GLANCE_MOVE_S,
@@ -12,6 +13,7 @@ import {
   nextBlinkDelay,
   nextGlanceDelay,
   nextGlanceTarget,
+  PUPIL_DILATE_SCALE,
 } from "@/lib/blink";
 import { gsap } from "@/lib/gsap";
 import { selectIntroTiming } from "@/lib/intro";
@@ -213,7 +215,7 @@ export function OwlStage() {
       }
     };
 
-    const scheduleGlance = () => {
+    const scheduleGlance = (delay = nextGlanceDelay()) => {
       clearGlance();
       if (reducedRef.current || document.hidden) return;
       glanceTimer = window.setTimeout(() => {
@@ -247,7 +249,7 @@ export function OwlStage() {
         } else {
           scheduleGlance();
         }
-      }, nextGlanceDelay());
+      }, delay);
     };
 
     const onVisibility = () => {
@@ -305,6 +307,53 @@ export function OwlStage() {
       window.addEventListener("pointermove", onPointerMove, { passive: true });
       removePointer = () => window.removeEventListener("pointermove", onPointerMove);
     }
+
+    // Watched elements ([data-owl-watch], the work rows): pupils dilate while one is hovered or
+    // focused. Keyboard focus also turns the gaze to it, since no pointer is there to follow.
+    let watched: Element | null = null;
+    const watchTarget = (node: EventTarget | null) =>
+      node instanceof Element ? node.closest("[data-owl-watch]") : null;
+    const setWatched = (next: Element | null, aim: boolean) => {
+      if (next === watched || introRunningRef.current || reducedRef.current) return;
+      watched = next;
+      gsap.to([pupilL, pupilR], {
+        scale: next ? PUPIL_DILATE_SCALE : 1,
+        transformOrigin: "50% 50%",
+        duration: 0.3,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
+      if (next && aim) {
+        glanceTl?.kill();
+        glanceTl = null;
+        const rect = next.getBoundingClientRect();
+        const pose = poseRef.current;
+        const offset = pupilOffset(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+          pose.x + pose.width / 2,
+          pose.y + (pose.width * ASPECT) / 2,
+          GLANCE_MAX_OFFSET,
+        );
+        restPupil.x = offset.x;
+        restPupil.y = offset.y;
+        gsap.to([pupilL, pupilR], { x: offset.x, y: offset.y, duration: 0.4, ease: "power2.out" });
+        scheduleGlance();
+      }
+    };
+    const onWatchOver = (e: PointerEvent) => setWatched(watchTarget(e.target), false);
+    const onWatchFocus = (e: FocusEvent) => setWatched(watchTarget(e.target), true);
+    const onWatchBlur = (e: FocusEvent) => {
+      if (!watchTarget(e.relatedTarget)) setWatched(null, false);
+    };
+    document.addEventListener("pointerover", onWatchOver, { passive: true });
+    document.addEventListener("focusin", onWatchFocus);
+    document.addEventListener("focusout", onWatchBlur);
+    const removeWatch = () => {
+      document.removeEventListener("pointerover", onWatchOver);
+      document.removeEventListener("focusin", onWatchFocus);
+      document.removeEventListener("focusout", onWatchBlur);
+    };
 
     // Theme observer: glide lids in 0.65 s (power3.inOut) and cross-fade V glow.
     let lastTheme = initialTheme;
@@ -457,7 +506,7 @@ export function OwlStage() {
               dirtyRef.current = true;
               place(true);
               scheduleBlink();
-              scheduleGlance();
+              scheduleGlance(GLANCE_FIRST_MS);
             },
           })
           .to(
@@ -503,7 +552,7 @@ export function OwlStage() {
       document.documentElement.classList.remove("intro", "intro-js");
       place(true);
       scheduleBlink();
-      scheduleGlance();
+      scheduleGlance(GLANCE_FIRST_MS);
     }
 
     return () => {
@@ -513,6 +562,7 @@ export function OwlStage() {
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
       removePointer?.();
+      removeWatch();
       themeObserver.disconnect();
       clearBlink();
       clearGlance();

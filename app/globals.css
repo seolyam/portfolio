@@ -277,6 +277,15 @@ html.owl-active [data-owl-ssr] {
   fill: var(--pupil);
 }
 
+/* On phones the 404's big owl stacks right under the header, so the header mark steps aside
+   (the page's "Back to home" button covers the home link it carries). */
+@media (max-width: 1023px) {
+  body:has([data-not-found]) .owl-stage .owl-stage-svg,
+  body:has([data-not-found]) .site-header-brand {
+    visibility: hidden;
+  }
+}
+
 /* Intro curtain (home first visit only, pure-CSS fallback lifts after 2.5s if JS fails) */
 .nw-intro-curtain {
   display: none;
@@ -628,6 +637,11 @@ html.intro-js .nw-intro-curtain {
 }
 
 /* Work index row layout */
+/* The flood covers the hairlines above and below the row, so no rule shows through its top edge */
+.work-row-link::before {
+  inset-block: -1px;
+}
+
 .work-row-link {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

@@ -36,6 +36,7 @@ export function WorkIndex() {
             >
               <Link
                 href={`/work/${project.slug}`}
+                data-owl-watch
                 className="nw-wipe nw-wipe-bleed work-row-link"
               >
                 <span className="work-row-n nw-wipe-muted font-mono text-xs-floor tracking-[0.02em] text-muted tabular-nums">

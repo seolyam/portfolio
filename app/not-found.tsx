@@ -12,6 +12,7 @@ export default function NotFound() {
     <>
       <main
         id="main"
+        data-not-found
         className="nw-grid min-h-[calc(100svh-5rem)] content-start items-center gap-y-10 pt-28 pb-16 sm:pt-36 lg:content-center"
       >
         <div className="col-span-full lg:col-start-8 lg:col-end-13 lg:row-start-1 lg:justify-self-end">

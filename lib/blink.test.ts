@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   BLINK_MAX_MS,
   BLINK_MIN_MS,
+  GLANCE_FIRST_MS,
   GLANCE_MAX_MS,
   GLANCE_MAX_OFFSET,
   GLANCE_MIN_MS,
+  PUPIL_DILATE_SCALE,
   nextBlinkDelay,
   nextGlanceDelay,
   nextGlanceTarget,
@@ -36,15 +38,22 @@ describe("blink timing", () => {
 });
 
 describe("idle glance helpers", () => {
-  it("returns glance intervals bounded to 4-6 s", () => {
-    expect(GLANCE_MIN_MS).toBe(4000);
-    expect(GLANCE_MAX_MS).toBe(6000);
+  it("glances often enough to read as alive at rest, but not twitchy", () => {
+    // A visitor who stops reading should see the owl move within a few seconds.
+    expect(GLANCE_MAX_MS).toBeLessThanOrEqual(4500);
+    expect(GLANCE_MIN_MS).toBeGreaterThanOrEqual(2000);
+    expect(GLANCE_MIN_MS).toBeLessThan(GLANCE_MAX_MS);
+    // The first glance after the intro lands sooner than the idle rhythm.
+    expect(GLANCE_FIRST_MS).toBeLessThan(GLANCE_MIN_MS);
+  });
 
-    expect(nextGlanceDelay(() => 0)).toBe(4000);
-    expect(nextGlanceDelay(() => 0.5)).toBe(5000);
-    expect(nextGlanceDelay(() => 1)).toBe(6000);
-    expect(nextGlanceDelay(() => -1)).toBe(4000);
-    expect(nextGlanceDelay(() => 2)).toBe(6000);
+  it("maps random input onto [GLANCE_MIN_MS, GLANCE_MAX_MS], clamped", () => {
+    const mid = (GLANCE_MIN_MS + GLANCE_MAX_MS) / 2;
+    expect(nextGlanceDelay(() => 0)).toBe(GLANCE_MIN_MS);
+    expect(nextGlanceDelay(() => 0.5)).toBe(mid);
+    expect(nextGlanceDelay(() => 1)).toBe(GLANCE_MAX_MS);
+    expect(nextGlanceDelay(() => -1)).toBe(GLANCE_MIN_MS);
+    expect(nextGlanceDelay(() => 2)).toBe(GLANCE_MAX_MS);
   });
 
   it("returns pupil targets strictly within maxOffset radius", () => {
@@ -77,6 +86,19 @@ describe("glance reach", () => {
     for (const eye of [OWL_EYES.left, OWL_EYES.right]) {
       const rest = Math.hypot(eye.pupil.cx - eye.cx, eye.pupil.cy - eye.cy);
       expect(rest + GLANCE_MAX_OFFSET + eye.pupil.r).toBeLessThanOrEqual(eye.r);
+    }
+  });
+});
+
+describe("pupil dilation on watched hover", () => {
+  it("dilates enough to notice", () => {
+    expect(PUPIL_DILATE_SCALE).toBeGreaterThanOrEqual(1.2);
+  });
+
+  it("keeps a dilated pupil inside its eye at the furthest glance", () => {
+    for (const eye of [OWL_EYES.left, OWL_EYES.right]) {
+      const rest = Math.hypot(eye.pupil.cx - eye.cx, eye.pupil.cy - eye.cy);
+      expect(rest + GLANCE_MAX_OFFSET + eye.pupil.r * PUPIL_DILATE_SCALE).toBeLessThanOrEqual(eye.r);
     }
   });
 });

@@ -50,7 +50,7 @@ function CoverPicture({ cover }: { cover: Cover }) {
   });
 
   return (
-    <div className="relative aspect-[4/5] max-h-[88svh] w-full overflow-hidden border-y border-line bg-ink/5 sm:aspect-[16/10]">
+    <div className="relative aspect-[15/16] max-h-[88svh] w-full overflow-hidden border-y border-line bg-ink/5 sm:aspect-[16/10]">
       <picture>
         <source media="(max-width: 639px)" srcSet={mobileSrcSet} sizes={mobileSizes} />
         <img alt={alt} {...desktopProps} />
@@ -191,7 +191,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             </dl>
           </header>
 
-          {/* Full-bleed cover plate (4:5 on phones when mobileSrc exists, 16:10 otherwise; capped at 88svh) */}
+          {/* Full-bleed cover plate (15:16 on phones when mobileSrc exists, 16:10 otherwise; capped at 88svh) */}
           {project.cover ? (
             <section aria-label={`${project.title} preview`} className="pb-12 sm:pb-16">
               <figure className="m-0">
@@ -383,6 +383,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
               <div className="col-span-full border-t border-line py-2">
                 <Link
                   href={`/work/${nextStudy.project.slug}`}
+                  data-owl-watch
                   className="nw-wipe nw-wipe-bleed grid grid-cols-4 items-end gap-x-gutter gap-y-4 py-tight sm:grid-cols-6 sm:py-[calc(var(--gutter)*3)] lg:grid-cols-12 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent-text"
                 >
                   <span className="col-span-full nw-wipe-muted font-mono text-xs-floor uppercase tracking-[0.06em] text-muted">
