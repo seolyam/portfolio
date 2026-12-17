@@ -1,30 +1,21 @@
-import { OpeningBoard } from "@/components/opening-board";
-import { PageMotion } from "@/components/page-motion";
-import { GridContainer } from "@/components/primitives/grid-container";
-import { Arsenal } from "@/components/sections/arsenal";
-import { Endgame } from "@/components/sections/endgame";
-import { Opening } from "@/components/sections/opening";
-import { Record } from "@/components/sections/record";
-import { SelectedMoves } from "@/components/sections/selected-moves";
+import { Hero } from "@/components/home/hero";
+import { NumbersBand } from "@/components/home/numbers-band";
+import { Record } from "@/components/home/record";
+import { Statement } from "@/components/home/statement";
+import { WorkIndex } from "@/components/home/work-index";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 
 export default function Home() {
   return (
     <>
-      <SiteHeader />
       <main id="main">
-        <GridContainer>
-          <Opening />
-          <Record />
-          <SelectedMoves />
-          <Arsenal />
-          <Endgame />
-        </GridContainer>
+        <Hero />
+        <NumbersBand />
+        <WorkIndex />
+        <Statement />
+        <Record />
       </main>
-      <SiteFooter />
-      <OpeningBoard />
-      <PageMotion />
+      <SiteFooter id="contact" />
     </>
   );
 }

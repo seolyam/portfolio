@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
-import { Newsreader } from "next/font/google";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
-import { motionScript } from "@/lib/motion";
+import { Geist, Geist_Mono } from "next/font/google";
+import { OwlStage } from "@/components/owl-stage";
+import { PageTransition } from "@/components/page-transition";
+import { RevealObserver } from "@/components/reveal-observer";
+import { SiteHeader } from "@/components/site-header";
 import { links, site } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
-const newsreader = Newsreader({
+const geistSans = Geist({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: `${site.name} | ${site.role}`,
-    template: `%s | ${site.shortName}`,
+    default: `${site.shortName} · ${site.role}`,
+    template: `%s · ${site.shortName}`,
   },
   description: site.description,
   metadataBase: new URL(site.url),
@@ -29,23 +34,24 @@ export const metadata: Metadata = {
     "Lhiam Lingco",
     "software engineer",
     "full-stack developer",
-    "game development",
     "Next.js",
     "TypeScript",
     "Supabase",
+    "AI SDK",
+    "Three.js",
     "portfolio",
   ],
   openGraph: {
-    title: `${site.name} | ${site.role}`,
+    title: `${site.shortName} · ${site.role}`,
     description: site.description,
     url: "/",
-    siteName: site.name,
+    siteName: site.shortName,
     locale: "en_PH",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} | ${site.role}`,
+    title: `${site.shortName} · ${site.role}`,
     description: site.description,
   },
   robots: { index: true, follow: true },
@@ -69,23 +75,20 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${newsreader.variable} ${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <head>
         {process.env.NEXT_PUBLIC_FB_APP_ID && (
           <meta property="fb:app_id" content={process.env.NEXT_PUBLIC_FB_APP_ID} />
         )}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>
-      <body className="min-h-dvh bg-paper font-sans text-ink antialiased">
-        <a
-          href="#main"
-          className="sr-only z-50 bg-paper px-4 py-2 font-mono text-xs text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:border focus:border-hairline"
-        >
-          Skip to content
-        </a>
+      <body className="min-h-dvh bg-ground font-sans text-ink antialiased">
+        <SiteHeader />
         {children}
+        <PageTransition />
+        <OwlStage />
+        <RevealObserver />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

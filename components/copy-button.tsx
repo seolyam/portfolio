@@ -21,7 +21,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
     <button
       type="button"
       onClick={copy}
-      className="shrink-0 px-3 font-mono text-[11px] tracking-[0.06em] text-ink-muted transition-colors duration-200 hover:text-ink"
+      className="nw-wipe ml-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center border border-line bg-transparent px-4 font-mono text-xs-floor uppercase tracking-[0.06em] text-ink"
     >
       <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
       <span className="sr-only"> {label}</span>

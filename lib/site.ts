@@ -5,13 +5,13 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://seolyam.com",
   email: "leeyam.dev@gmail.com",
   description:
-    "Software engineer building scalable web systems with Next.js, TypeScript, and Supabase, plus game client scripting.",
+    "Software engineer building full-stack web systems with Next.js, TypeScript and Supabase, AI features with guardrails and evals, and game client tooling.",
   /** Set as one paragraph: the lead in ink, the aside muted. */
   bio: {
-    lead: "I build full-stack web applications, from the data model to the interface, and contribute to open-source platforms at scale.",
-    aside: "Off the main line, I write client-side scripts and mods for game clients.",
+    lead: "I keep watch over the parts nobody demos: the schema under the screen, the rule that sets the price, the test that catches it before users do.",
+    aside: "Off the main line, I co-maintain Eclipse, a C++ game-client overlay with 1,000+ concurrent players.",
   },
-  focus: "Next.js · TypeScript · Supabase",
+  focus: "Next.js · TypeScript · Supabase · AI SDK",
   lead: "Web Dev Lead, GDG on Campus USLS",
   scale: "Umamin contributor, 3M+ users",
   education: "BS IT, Magna Cum Laude, 2026",
@@ -33,7 +33,7 @@ export const principles = [
     body: "QA on Umamin, through 3M users and 17.5M visits, taught me to treat scale as a design input, not an afterthought.",
   },
   {
-    title: "Quiet by default.",
-    body: "Fewer dependencies, fewer moving parts, fewer surprises. Everything shipped earns its place.",
+    title: "Models suggest, code decides.",
+    body: "AI on Art N Me drafts orders from customer chats, but code sets every price and staff approve every save. Fewer moving parts, fewer surprises.",
   },
 ];
