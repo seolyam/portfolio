@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const navItems = [
   { href: "/#work", label: "Work", section: "/work" },
   { href: "/#about", label: "About" },
+  { href: "/ask", label: "Ask" },
   { href: "/#contact", label: "Contact" },
 ] as const;
 
@@ -14,7 +15,8 @@ export function NavLinks() {
   const pathname = usePathname();
 
   return navItems.map((item) => {
-    const current = "section" in item && pathname.startsWith(`${item.section}/`);
+    const current =
+      ("section" in item && pathname.startsWith(`${item.section}/`)) || pathname === item.href;
     return (
       <Link
         key={item.href}
