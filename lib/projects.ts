@@ -1,8 +1,3 @@
-export type TextSegment = {
-  text: string;
-  bold?: boolean;
-};
-
 export type Metric = {
   value: string;
   label: string;
@@ -27,10 +22,19 @@ export type Cover = {
   caption?: string;
 };
 
+/** A capture of the work, shown as a figure beside the craft detail it proves. */
+export type Plate = {
+  src: string;
+  alt: string;
+  caption: string;
+  /** Short name set before the caption (e.g. "Wardrobe"). */
+  label: string;
+};
+
 export type CraftDetail = {
   title: string;
   body: string;
-  plate?: number;
+  plate?: Plate;
 };
 
 export type CaseStudy = {
@@ -41,15 +45,6 @@ export type CaseStudy = {
   outcome: string;
 };
 
-/** A capture of the work, shown as a figure plate. */
-export type Plate = {
-  src: string;
-  alt: string;
-  caption?: string;
-  /** Short name for a slideshow's controls (e.g. "Wardrobe"); needed when there are several. */
-  label?: string;
-};
-
 export type Project = {
   slug: string;
   title: string;
@@ -58,21 +53,19 @@ export type Project = {
   summary: string;
   cover?: Cover;
   credit?: string;
+  /** The other half of a pair, linked next. One-way: a link back would trap the footer links in a loop. */
   pairedSlug?: string;
   caseStudy?: CaseStudy;
-  logoSrc: string;
   role: string;
   status: ProjectStatus;
   repositoryUrl?: string;
   liveUrl?: string;
   /** Community invite (e.g. Discord), shown beside Source and Live. */
   communityUrl?: string;
-  description?: TextSegment[];
+  /** Longer account, read only by the Ask feature (lib/ask/facts.ts). */
+  description?: string;
   metrics?: Metric[];
   stack?: string[];
-  featured?: boolean;
-  /** One plate is a still figure; several play as a slideshow, the first as its cover. */
-  plates?: Plate[];
   subItems?: SubProject[];
 };
 
@@ -97,69 +90,49 @@ export const projects: Project[] = [
         {
           title: "Order system and storefront",
           body: "Built the full-stack order management system and public site with Next.js, TypeScript, Supabase and Drizzle ORM: quotes, a live order board, payment ledger, staff roles, reports and customer tracking links.",
-          plate: 1,
+          plate: {
+            src: "/images/artnme-portfolio.jpg",
+            alt: 'The Art N Me portfolio page: a "Real client work. Studio-grade output." heading above finished shirts and sublimated jerseys from production batches.',
+            caption: "The storefront customers browse first: 79 real production pieces, filterable by print process.",
+            label: "Storefront",
+          },
         },
         {
           title: "3D apparel customizer",
           body: "Developed an interactive 3D apparel customizer with React Three Fiber and Three.js so users can upload graphics, configure colors and export 360° designs.",
-          plate: 2,
+          plate: {
+            src: "/images/artnme-customizer.jpg",
+            alt: "The Art N Me 3D studio: an interactive white 3D T-shirt on a grid stage with Front and Back toggles beside a Design Wizard panel for blank colors and artwork.",
+            caption: "Customers pick a blank, place their artwork and export a 360° design in the browser before staff see the order.",
+            label: "3D customizer",
+          },
         },
         {
           title: "Guarded AI intake and evals",
           body: "Integrated AI features with the AI SDK and Vercel AI Gateway: staff paste a customer chat in English, Tagalog or Hiligaynon for a prefilled order, web quotes are triaged into priced items, artwork is checked before print, and a read-only assistant answers questions over the shop's reports. Live evals track every change.",
-          plate: 3,
+          plate: {
+            src: "/images/artnme-quote.jpg",
+            alt: 'The Art N Me quote page: a "Get a quote." three-step guide beside a Job Ticket form with a nine-item product grid, quantity selector and project details.',
+            caption: "Every web quote lands here. AI triages it into items, but code sets the price and staff approve the save.",
+            label: "Quote intake",
+          },
         },
       ],
       outcome:
         "Live in production. Evaluated across 44 chats in 3 languages with 100% of products and quantities right and 0 prices changed by injection.",
     },
-    logoSrc: "/images/artnme-logo.jpg",
     role: "Creator",
     status: "Live",
     repositoryUrl: "https://github.com/seolyam/artnme",
     liveUrl: "https://artnme.vercel.app",
-    description: [
-      { text: "Engineered a full-stack order management system and public site for a local printing business: quotes, a live order board, payment ledger, staff roles, reports and customer tracking links." },
-      { text: "\n\nDeveloped a 3D interactive apparel customizer utilizing " },
-      { text: "React Three Fiber and Three.js", bold: true },
-      { text: ", enabling users to upload graphics, configure colors, and export 360° designs." },
-      { text: "\n\nIntegrated " },
-      { text: "AI features with the AI SDK and Vercel AI Gateway", bold: true },
-      { text: ": staff paste a customer chat in English, Tagalog or Hiligaynon and get a prefilled order, web quotes are triaged into priced items, artwork is checked before print, and a read-only assistant answers questions over the shop's reports. The model extracts, code decides, staff approve: it never sets a price or writes to the database, and live evals track every change." },
-    ],
+    description:
+      "Engineered a full-stack order management system and public site for a local printing business: quotes, a live order board, payment ledger, staff roles, reports and customer tracking links. Developed a 3D interactive apparel customizer utilizing React Three Fiber and Three.js, enabling users to upload graphics, configure colors, and export 360° designs. Integrated AI features with the AI SDK and Vercel AI Gateway: staff paste a customer chat in English, Tagalog or Hiligaynon and get a prefilled order, web quotes are triaged into priced items, artwork is checked before print, and a read-only assistant answers questions over the shop's reports. The model extracts, code decides, staff approve: it never sets a price or writes to the database, and live evals track every change.",
     metrics: [
       { value: "44", label: "eval chats, 3 languages" },
       { value: "100%", label: "products and quantities right" },
       { value: "0", label: "prices changed by injection" },
     ],
     stack: ["Next.js", "TypeScript", "Supabase", "Drizzle ORM", "Three.js", "AI SDK", "Playwright"],
-    featured: true,
-    plates: [
-      {
-        src: "/images/artnme-plate.jpg",
-        alt: "The Art N Me homepage: a digital print studio hero beside a jersey proof.",
-        caption: "Live in production for a working print shop in Silay City.",
-        label: "Home",
-      },
-      {
-        src: "/images/artnme-portfolio.jpg",
-        alt: 'The Art N Me portfolio page: a "Real client work. Studio-grade output." heading above finished shirts and sublimated jerseys from production batches.',
-        caption: "The storefront customers browse first: 79 real production pieces, filterable by print process.",
-        label: "Storefront",
-      },
-      {
-        src: "/images/artnme-customizer.jpg",
-        alt: "The Art N Me 3D studio: an interactive white 3D T-shirt on a grid stage with Front and Back toggles beside a Design Wizard panel for blank colors and artwork.",
-        caption: "Customers pick a blank, place their artwork and export a 360° design in the browser before staff see the order.",
-        label: "3D customizer",
-      },
-      {
-        src: "/images/artnme-quote.jpg",
-        alt: 'The Art N Me quote page: a "Get a quote." three-step guide beside a Job Ticket form with a nine-item product grid, quantity selector and project details.',
-        caption: "Every web quote lands here. AI triages it into items, but code sets the price and staff approve the save.",
-        label: "Quote intake",
-      },
-    ],
   },
   {
     slug: "eclipse-web",
@@ -182,62 +155,44 @@ export const projects: Project[] = [
         {
           title: "Community Wardrobe and Showcase",
           body: "Built a gallery for player-published looks with in-game pictures, filters for class, race and armor, and copyable look codes, alongside a searchable grid of 638 animated mounts filterable by flying and ground.",
-          plate: 1,
+          plate: {
+            src: "/images/eclipse-web-gallery.jpg",
+            alt: "The Community Gallery: player-published looks as cards with in-game pictures, filters for class, race and armor, and Copy code buttons.",
+            caption: "Looks published from the game arrive with in-game pictures and a look code anyone can copy.",
+            label: "Gallery",
+          },
         },
         {
           title: "3D dressing room",
           body: "Built a Three.js dressing room that renders game items directly on a character in the browser, with equipment slots naming each equipped item.",
-          plate: 2,
+          plate: {
+            src: "/images/eclipse-web-dressing-room.jpg",
+            alt: "The Dressing room: a 3D character holding two flaming greatswords between two columns of equipment slots, each naming its item.",
+            caption: "Try any item in 3D on the site, then send the look straight to the game.",
+            label: "Dressing room",
+          },
         },
         {
           title: "Two-way game sync and Discord bot",
           body: "Built two-way sync between a linked game and the site using Next.js, TypeScript, Supabase, Three.js and Vitest: saved loadouts back up to Your sets, looks send directly to the game, studio pictures arrive on their set ready to publish, and a Discord bot posts each new look and answers /look and /wardrobe.",
-          plate: 3,
+          plate: {
+            src: "/images/eclipse-web-mounts.jpg",
+            alt: "The Mounts page: a searchable grid of 638 animated mounts, filterable by flying and ground.",
+            caption: "638 animated mounts, searchable and filterable by flying and ground.",
+            label: "Mounts",
+          },
         },
       ],
       outcome:
         "Live as the official website for Eclipse, synced both ways with the in-game overlay and connected to the community Discord.",
     },
-    logoSrc: "/images/eclipse.png",
     role: "Creator",
     status: "Live",
     repositoryUrl: "https://github.com/seolyam/eclipse-web",
     liveUrl: "https://eclipsewow.vercel.app",
-    description: [
-      { text: "The official website for Eclipse, built from the first commit: a community Wardrobe and Showcase for sharing looks, and a " },
-      { text: "3D dressing room", bold: true },
-      { text: " that renders game items on a character in Three.js." },
-      { text: "\n\nA linked game " },
-      { text: "syncs both ways", bold: true },
-      { text: " with the site: saved loadouts back up to Your sets, any look can be sent to the game, and pictures taken in the in-game studio arrive on their set ready to publish. A Discord bot posts each new look and answers /look and /wardrobe." },
-    ],
+    description:
+      "The official website for Eclipse, built from the first commit: a community Wardrobe and Showcase for sharing looks, and a 3D dressing room that renders game items on a character in Three.js. A linked game syncs both ways with the site: saved loadouts back up to Your sets, any look can be sent to the game, and pictures taken in the in-game studio arrive on their set ready to publish. A Discord bot posts each new look and answers /look and /wardrobe.",
     stack: ["Next.js", "TypeScript", "Supabase", "Three.js", "Vitest"],
-    plates: [
-      {
-        src: "/images/eclipse-web-home.jpg",
-        alt: 'The Eclipse Web homepage: "A wardrobe for World of Warcraft" over game artwork, with Download and Community Gallery buttons.',
-        caption: "The official site for the Eclipse community, built from the first commit.",
-        label: "Home",
-      },
-      {
-        src: "/images/eclipse-web-gallery.jpg",
-        alt: "The Community Gallery: player-published looks as cards with in-game pictures, filters for class, race and armor, and Copy code buttons.",
-        caption: "Looks published from the game arrive with in-game pictures and a look code anyone can copy.",
-        label: "Gallery",
-      },
-      {
-        src: "/images/eclipse-web-dressing-room.jpg",
-        alt: "The Dressing room: a 3D character holding two flaming greatswords between two columns of equipment slots, each naming its item.",
-        caption: "Try any item in 3D on the site, then send the look straight to the game.",
-        label: "Dressing room",
-      },
-      {
-        src: "/images/eclipse-web-mounts.jpg",
-        alt: "The Mounts page: a searchable grid of 638 animated mounts, filterable by flying and ground.",
-        caption: "638 animated mounts, searchable and filterable by flying and ground.",
-        label: "Mounts",
-      },
-    ],
   },
   {
     slug: "eclipse",
@@ -250,7 +205,6 @@ export const projects: Project[] = [
       caption: "2,687 appearances for one slot. Eclipse changes how a character looks, never what it can do.",
     },
     credit: "Created by Kirazul; I co-maintain it.",
-    pairedSlug: "eclipse-web",
     caseStudy: {
       context:
         "Eclipse is a free cosmetic overlay for World of Warcraft 3.3.5a: one C++ DLL that changes how a character looks, never what it can do. I co-maintain it with its creator, Kirazul, for 1,000+ concurrent players and a 900+ member Discord.",
@@ -260,12 +214,22 @@ export const projects: Project[] = [
         {
           title: "Text renderer and Direct3D 9 fixes",
           body: "Rebuilt the in-game text renderer to match the original client, verifying combat text over 31,869 frames, bit for bit, and fixed Direct3D 9 and ImGui rendering bugs.",
-          plate: 2,
+          plate: {
+            src: "/images/eclipse-spells.jpg",
+            alt: "The Eclipse Spells page: Blizzard set to look like Emberfall, with spell visuals and colours listed to choose from.",
+            caption: "Spell visuals swap on the client: here Blizzard plays as Emberfall.",
+            label: "Spells",
+          },
         },
         {
           title: "Cosmetics, world styling and web sync",
           body: "Added a ten-slot cosmetics system that other players can see, shipped per-zone world styling and wrote the overlay's half of the two-way sync with Eclipse Web.",
-          plate: 1,
+          plate: {
+            src: "/images/eclipse-loadout.jpg",
+            alt: "The Eclipse Loadout page: saved looks on the left, a Showcase and Share bar, and the current look on a character stage.",
+            caption: "Saved looks back up to Your sets on the website through the two-way sync.",
+            label: "Loadout",
+          },
         },
         {
           title: "Reverse-engineering tooling and cleanup",
@@ -275,48 +239,18 @@ export const projects: Project[] = [
       outcome:
         "1,000+ concurrent users, 900+ Discord members, 160+ commits, 213 unused functions removed and 31,869 frames of combat text verified bit for bit.",
     },
-    logoSrc: "/images/eclipse.png",
     role: "Co-maintainer",
     status: "Live",
     repositoryUrl: "https://github.com/Kirazul/Eclipse",
     communityUrl: "https://discord.gg/9CwbKjwUfZ",
-    description: [
-      { text: "A free cosmetic overlay for World of Warcraft 3.3.5a: one C++ DLL that changes how a character looks, never what it can do. I co-maintain it with its creator for " },
-      { text: "1,000+ concurrent players", bold: true },
-      { text: " and a " },
-      { text: "900+ member Discord", bold: true },
-      { text: "." },
-      { text: "\n\nShipped per-zone world styling, fixed Direct3D 9 and ImGui rendering bugs, built Python reverse-engineering tooling that checks every client address against the game binary, and removed 213 unused functions through linker analysis." },
-      { text: "\n\nRebuilt the in-game text renderer to match the original client, with combat text verified against it over " },
-      { text: "31,869 frames, bit for bit", bold: true },
-      { text: "; added a ten-slot cosmetics system that other players can see; and wrote the overlay's half of the sync with Eclipse Web." },
-    ],
+    description:
+      "A free cosmetic overlay for World of Warcraft 3.3.5a: one C++ DLL that changes how a character looks, never what it can do. I co-maintain it with its creator for 1,000+ concurrent players and a 900+ member Discord. Shipped per-zone world styling, fixed Direct3D 9 and ImGui rendering bugs, built Python reverse-engineering tooling that checks every client address against the game binary, and removed 213 unused functions through linker analysis. Rebuilt the in-game text renderer to match the original client, with combat text verified against it over 31,869 frames, bit for bit; added a ten-slot cosmetics system that other players can see; and wrote the overlay's half of the sync with Eclipse Web.",
     metrics: [
       { value: "1,000+", label: "concurrent users" },
       { value: "900+", label: "Discord members" },
       { value: "160+", label: "commits" },
     ],
     stack: ["C++", "Python", "Direct3D 9", "ImGui"],
-    plates: [
-      {
-        src: "/images/eclipse-wardrobe.jpg",
-        alt: "The Eclipse overlay's Wardrobe: slot buttons around a character preview and a grid of head appearances, 2,687 for that slot.",
-        caption: "2,687 appearances for one slot. Eclipse changes how a character looks, never what it can do.",
-        label: "Wardrobe",
-      },
-      {
-        src: "/images/eclipse-loadout.jpg",
-        alt: "The Eclipse Loadout page: saved looks on the left, a Showcase and Share bar, and the current look on a character stage.",
-        caption: "Saved looks back up to Your sets on the website through the two-way sync.",
-        label: "Loadout",
-      },
-      {
-        src: "/images/eclipse-spells.jpg",
-        alt: "The Eclipse Spells page: Blizzard set to look like Emberfall, with spell visuals and colours listed to choose from.",
-        caption: "Spell visuals swap on the client: here Blizzard plays as Emberfall.",
-        label: "Spells",
-      },
-    ],
   },
   {
     slug: "gdgoc-events",
@@ -339,47 +273,39 @@ export const projects: Project[] = [
         {
           title: "Chapter web ecosystem",
           body: "Architected and built the chapter's web platform with Next.js, TypeScript, Tailwind CSS and Framer Motion to serve 550+ members and 1,000+ participants across 20+ events.",
-          plate: 0,
+          plate: {
+            src: "/images/gdgoc-events.jpg",
+            alt: "The GDGoC Events page: a searchable, filterable grid of chapter events with posters, dates, venues and Learn more buttons.",
+            caption: "20+ events, searchable and filterable by type, each with its poster, date and venue.",
+            label: "Events",
+          },
         },
         {
           title: "Internal tools and project showcase",
           body: "Delivered internal tools and the project showcase end to end, from responsive interfaces to the services behind them, featuring 5+ projects.",
-          plate: 1,
+          plate: {
+            src: "/images/gdgoc-projects.jpg",
+            alt: 'The GDGoC Projects page: "Crafted Projects for the Community" above dark showcase cards for student builds including Quandary Countdown Website, The Capitol and Project Dagtaan.',
+            caption: "Student and chapter builds showcased in one place.",
+            label: "Projects",
+          },
         },
       ],
       outcome:
         "Live for a 550+ member chapter, serving 1,000+ participants across 20+ events and 5+ showcased projects.",
     },
-    logoSrc: "/images/gdg-logo.png",
     role: "Lead developer",
     status: "Live",
     repositoryUrl: "https://github.com/seolyam/event",
     liveUrl: "https://gdgoc-event.vercel.app",
-    description: [
-      { text: "Official event and project showcase platform for " },
-      { text: "Google Developer Groups on Campus USLS", bold: true },
-      { text: ", serving a 550+ member chapter across 20+ events and 5+ showcased projects." },
-    ],
+    description:
+      "Official event and project showcase platform for Google Developer Groups on Campus USLS, serving a 550+ member chapter across 20+ events and 5+ showcased projects.",
     metrics: [
       { value: "550+", label: "members" },
       { value: "20+", label: "events" },
       { value: "5+", label: "projects" },
     ],
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
-    plates: [
-      {
-        src: "/images/gdgoc-events.jpg",
-        alt: "The GDGoC Events page: a searchable, filterable grid of chapter events with posters, dates, venues and Learn more buttons.",
-        caption: "20+ events, searchable and filterable by type, each with its poster, date and venue.",
-        label: "Events",
-      },
-      {
-        src: "/images/gdgoc-projects.jpg",
-        alt: 'The GDGoC Projects page: "Crafted Projects for the Community" above dark showcase cards for student builds including Quandary Countdown Website, The Capitol and Project Dagtaan.',
-        caption: "Student and chapter builds showcased in one place.",
-        label: "Projects",
-      },
-    ],
   },
   {
     slug: "umamin",
@@ -410,18 +336,12 @@ export const projects: Project[] = [
       outcome:
         "Ran QA and shipped feature updates as the platform passed 3M+ users and 17.5M+ page visits.",
     },
-    logoSrc: "/images/umamin.png",
     role: "QA / Contributor",
     status: "Live",
     repositoryUrl: "https://github.com/omsimos/umamin",
     liveUrl: "https://umamin.link",
-    description: [
-      { text: "An open-source platform for AES-256 encrypted anonymous messages, started in the Philippines in 2022. I ran QA and shipped feature updates alongside the founders as it passed " },
-      { text: "3 million users", bold: true },
-      { text: " and " },
-      { text: "17.5 million page visits", bold: true },
-      { text: "." },
-    ],
+    description:
+      "An open-source platform for AES-256 encrypted anonymous messages, started in the Philippines in 2022. I ran QA and shipped feature updates alongside the founders as it passed 3 million users and 17.5 million page visits.",
     metrics: [
       { value: "3M+", label: "users" },
       { value: "17.5M+", label: "page visits" },
@@ -433,7 +353,6 @@ export const projects: Project[] = [
     title: "Transmorpher Suite",
     listing: "also",
     summary: "v1.1.9 release work, loadout import and export",
-    logoSrc: "/images/transmorpher.png",
     role: "Contributor / Hub creator",
     status: "Live",
     subItems: [

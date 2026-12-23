@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { OwlArms, OwlEyes, OwlLids } from "@/components/owl-parts";
 import {
   BLINK_CLOSE_S,
   BLINK_OPEN_S,
@@ -60,10 +61,11 @@ export function OwlStage() {
   const poseRef = useRef<StagePose>({ x: 0, y: 0, width: 44 });
   const introRunningRef = useRef(false);
   const reducedRef = useRef(false);
-  const dirtyRef = useRef(true);
   const lastScrollYRef = useRef(-1);
   const lastScrollXRef = useRef(-1);
   const glowProxyRef = useRef({ value: 0 });
+  /** Re-measures both slots and re-places the owl; set by the persistent setup below. */
+  const syncRef = useRef(() => {});
 
   // One persistent setup: gsap.ticker, idle blink, pupil tracking, theme observer, visibility pause.
   useEffect(() => {
@@ -119,10 +121,7 @@ export function OwlStage() {
       if (introRunningRef.current) return;
       const sy = window.scrollY;
       const sx = window.scrollX;
-      if (!force && !dirtyRef.current && sy === lastScrollYRef.current && sx === lastScrollXRef.current) {
-        return;
-      }
-      dirtyRef.current = false;
+      if (!force && sy === lastScrollYRef.current && sx === lastScrollXRef.current) return;
       lastScrollYRef.current = sy;
       lastScrollXRef.current = sx;
 
@@ -149,6 +148,12 @@ export function OwlStage() {
       }
     };
 
+    const sync = () => {
+      measure();
+      place(true);
+    };
+    syncRef.current = sync;
+
     let scrollRaf: number | null = null;
     const onScroll = () => {
       if (scrollRaf !== null) return;
@@ -159,20 +164,12 @@ export function OwlStage() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    const onResize = () => {
-      measure();
-      dirtyRef.current = true;
-      place(true);
-    };
-    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("resize", sync, { passive: true });
 
     let cancelled = false;
     if (document.fonts?.ready) {
       void document.fonts.ready.then(() => {
-        if (cancelled) return;
-        measure();
-        dirtyRef.current = true;
-        place(true);
+        if (!cancelled) sync();
       });
     }
 
@@ -203,7 +200,7 @@ export function OwlStage() {
       }, nextBlinkDelay());
     };
 
-    // Idle glance (4-6 s while pointer is still), paused during intro, tab hide, and reduced motion.
+    // Idle glance (2.5-4.5 s while pointer is still), paused during intro, tab hide, and reduced motion.
     let glanceTimer: number | null = null;
     let glanceTl: gsap.core.Timeline | null = null;
     const restPupil = { x: 0, y: 0 };
@@ -502,9 +499,7 @@ export function OwlStage() {
               try {
                 sessionStorage.setItem(INTRO_SEEN_KEY, "1");
               } catch {}
-              measure();
-              dirtyRef.current = true;
-              place(true);
+              sync();
               scheduleBlink();
               scheduleGlance(GLANCE_FIRST_MS);
             },
@@ -559,7 +554,7 @@ export function OwlStage() {
       cancelled = true;
       window.removeEventListener("scroll", onScroll);
       if (scrollRaf !== null) window.cancelAnimationFrame(scrollRaf);
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", sync);
       document.removeEventListener("visibilitychange", onVisibility);
       removePointer?.();
       removeWatch();
@@ -575,58 +570,12 @@ export function OwlStage() {
 
   // Re-measure slots and observe ResizeObserver whenever route changes.
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
+    const sync = () => syncRef.current();
+    sync();
+    const raf = window.requestAnimationFrame(sync);
 
-    const headerSlot = document.querySelector<HTMLElement>('[data-owl-slot="header"]');
-    const heroSlot = document.querySelector<HTMLElement>('[data-owl-slot="hero"]');
-
-    const measureAndSync = () => {
-      if (headerSlot) {
-        const r = headerSlot.getBoundingClientRect();
-        if (r.width > 0) {
-          headerRectRef.current = { left: r.left, top: r.top, width: r.width };
-        }
-      }
-      if (heroSlot) {
-        const r = heroSlot.getBoundingClientRect();
-        if (r.width > 0) {
-          heroDocRectRef.current = {
-            left: r.left + window.scrollX,
-            top: r.top + window.scrollY,
-            width: r.width,
-          };
-        }
-      } else {
-        heroDocRectRef.current = null;
-      }
-
-      dirtyRef.current = true;
-      if (introRunningRef.current) return;
-
-      const heroDoc = heroDocRectRef.current;
-      const header = headerRectRef.current;
-      if (heroDoc && header) {
-        const p = perchProgress(window.scrollY, window.innerHeight);
-        const heroNow = heroRectAtScroll(heroDoc, window.scrollY, window.scrollX);
-        const pose = interpolateRect(heroNow, header, p, reducedRef.current);
-        poseRef.current = pose;
-        gsap.set(stage, { x: pose.x, y: pose.y, width: pose.width });
-        syncPerchState(p >= 1);
-      } else if (header) {
-        const pose: StagePose = { x: header.left, y: header.top, width: header.width };
-        poseRef.current = pose;
-        gsap.set(stage, { x: pose.x, y: pose.y, width: pose.width });
-        syncPerchState(true);
-      }
-    };
-
-    measureAndSync();
-    const raf = window.requestAnimationFrame(measureAndSync);
-
-    const ro = new ResizeObserver(measureAndSync);
-    if (headerSlot) ro.observe(headerSlot);
-    if (heroSlot) ro.observe(heroSlot);
+    const ro = new ResizeObserver(sync);
+    for (const slot of document.querySelectorAll("[data-owl-slot]")) ro.observe(slot);
     ro.observe(document.documentElement);
 
     return () => {
@@ -647,12 +596,7 @@ export function OwlStage() {
           focusable="false"
         >
           <defs>
-            <clipPath id="owl-stage-l">
-              <polygon ref={lidLeftRef} points={OWL_LIDS.day.left} />
-            </clipPath>
-            <clipPath id="owl-stage-r">
-              <polygon ref={lidRightRef} points={OWL_LIDS.day.right} />
-            </clipPath>
+            <OwlLids uid="owl-stage-" state="day" refs={[lidLeftRef, lidRightRef]} />
             <mask id="owl-stage-m">
               <rect ref={revLeftRef} x="0" y="0" width="100" height="200" fill="#fff" />
               <rect ref={revRightRef} x="100" y="0" width="100" height="200" fill="#fff" />
@@ -661,33 +605,13 @@ export function OwlStage() {
 
           <g className="owl-stage-v">
             <g mask="url(#owl-stage-m)">
-              <path d={OWL_PATHS.arm} />
-              <path d={OWL_PATHS.arm} transform="translate(200,0) scale(-1,1)" />
+              <OwlArms />
             </g>
             <path ref={beakRef} d={OWL_PATHS.beak} />
           </g>
 
           <g className="owl-stage-eyes">
-            <g clipPath="url(#owl-stage-l)">
-              <circle cx={OWL_EYES.left.cx} cy={OWL_EYES.left.cy} r={OWL_EYES.left.r} />
-              <circle
-                ref={pupilLeftRef}
-                className="owl-stage-pupil"
-                cx={OWL_EYES.left.pupil.cx}
-                cy={OWL_EYES.left.pupil.cy}
-                r={OWL_EYES.left.pupil.r}
-              />
-            </g>
-            <g clipPath="url(#owl-stage-r)">
-              <circle cx={OWL_EYES.right.cx} cy={OWL_EYES.right.cy} r={OWL_EYES.right.r} />
-              <circle
-                ref={pupilRightRef}
-                className="owl-stage-pupil"
-                cx={OWL_EYES.right.pupil.cx}
-                cy={OWL_EYES.right.pupil.cy}
-                r={OWL_EYES.right.pupil.r}
-              />
-            </g>
+            <OwlEyes uid="owl-stage-" pupilClass="owl-stage-pupil" refs={[pupilLeftRef, pupilRightRef]} />
           </g>
         </svg>
       </div>

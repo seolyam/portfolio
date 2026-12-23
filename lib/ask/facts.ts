@@ -13,7 +13,7 @@ function entry(e: Entry): string {
 function project(p: Project): string {
   const lines = [`### ${p.title}`, `Role: ${p.role}. Status: ${p.status}.`, `Summary: ${p.summary}`];
   if (p.credit) lines.push(`Credit: ${p.credit}`);
-  if (p.description?.length) lines.push(`Description: ${p.description.map((s) => s.text).join("").replace(/\s+/g, " ").trim()}`);
+  if (p.description) lines.push(`Description: ${p.description}`);
   const cs = p.caseStudy;
   if (cs) {
     lines.push(`Context: ${cs.context}`, `What Lhiam did: ${cs.role}`);

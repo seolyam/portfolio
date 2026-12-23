@@ -19,13 +19,19 @@ export function createThrottle({ windowMs, max, now = Date.now }: ThrottleOption
     hit(key: string): boolean {
       const t = now();
       const hits = (recent.get(key) ?? []).filter((at) => t - at < windowMs);
-      if (hits.length >= max) {
-        recent.set(key, hits);
-        return true;
+      if (hits.length >= max) return true;
+      // Re-inserting keeps the map ordered by latest hit, so expired callers sit at the front.
+      recent.delete(key);
+      recent.set(key, [...hits, t]);
+      for (const [caller, times] of recent) {
+        if (t - times[times.length - 1] < windowMs) break;
+        recent.delete(caller);
       }
-      hits.push(t);
-      recent.set(key, hits);
       return false;
+    },
+    /** Callers held in memory: only those with a hit inside the window. */
+    get size() {
+      return recent.size;
     },
   };
 }

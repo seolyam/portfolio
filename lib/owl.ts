@@ -45,13 +45,3 @@ export const OWL_LIDS: Record<LidState, LidPair> = {
     right: "104,151 164,130 164,151 104,151",
   },
 };
-
-export function parsePolygonPoints(points: string): Array<[number, number]> {
-  return points
-    .trim()
-    .split(/\s+/)
-    .map((pair) => {
-      const [x, y] = pair.split(",").map(Number);
-      return [x, y] as [number, number];
-    });
-}

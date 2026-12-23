@@ -1,12 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { projects } from "./projects";
+import { projects, type Project } from "./projects";
 import { education, experience } from "./record";
 import { links, principles, site } from "./site";
 
 const projectNames = projects.flatMap((p) => [p.title, ...(p.subItems ?? []).map((s) => s.title)]);
 const selectedProjects = projects.filter((p) => p.listing === "selected");
+const platesOf = (p: Project) => p.caseStudy?.craft.flatMap((c) => c.plate ?? []) ?? [];
 const URL_SAFE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const EN_OR_EM_DASH = /[\u2013\u2014]/;
 
@@ -73,9 +74,8 @@ describe("projects", () => {
       expect(cs.outcome.trim().length, `${project.slug} outcome`).toBeGreaterThan(0);
       expect(cs.craft.length, `${project.slug} craft`).toBeGreaterThan(0);
       for (const item of cs.craft) {
-        if (item.plate !== undefined) {
-          expect(project.plates?.[item.plate], `${project.slug} plate ${item.plate}`).toBeDefined();
-        }
+        // The cover already opens the page, so no craft detail may repeat it.
+        expect(item.plate?.src, `${project.slug} ${item.title}`).not.toBe(project.cover!.src);
       }
     }
 
@@ -84,7 +84,7 @@ describe("projects", () => {
     expect(umamin?.caseStudy?.craft.length).toBeLessThanOrEqual(2);
   });
 
-  it("keeps pairedSlug symmetric across projects", () => {
+  it("points pairedSlug at another project that does not point back", () => {
     const bySlug = new Map(projects.map((p) => [p.slug, p]));
     const paired = projects.filter((p) => p.pairedSlug !== undefined);
     expect(paired.length).toBeGreaterThan(0);
@@ -92,7 +92,7 @@ describe("projects", () => {
       const partner = bySlug.get(project.pairedSlug!);
       expect(partner, `${project.slug} -> ${project.pairedSlug}`).toBeDefined();
       expect(partner?.slug).not.toBe(project.slug);
-      expect(partner?.pairedSlug, `${partner?.slug} back-link`).toBe(project.slug);
+      expect(partner?.pairedSlug, `${partner?.slug} back-link`).not.toBe(project.slug);
     }
   });
 
@@ -113,12 +113,8 @@ describe("projects", () => {
     }
   });
 
-  it("features exactly one project, which spans the full row", () => {
-    expect(projects.filter((p) => p.featured)).toHaveLength(1);
-  });
-
   it("points every plate at an image in public/ and describes it", () => {
-    for (const plate of projects.flatMap((p) => p.plates ?? [])) {
+    for (const plate of projects.flatMap(platesOf)) {
       expect(existsSync(join(process.cwd(), "public", plate.src)), plate.src).toBe(true);
       expect(plate.alt.length, plate.src).toBeGreaterThan(20);
     }
@@ -129,24 +125,20 @@ describe("projects", () => {
       if (project.cover) {
         expect(project.cover.caption?.trim().length, `${project.slug} cover caption`).toBeGreaterThan(0);
       }
-      for (const plate of project.plates ?? []) {
-        expect(plate.caption?.trim().length, `${project.slug} plate ${plate.src} caption`).toBeGreaterThan(0);
+      for (const plate of platesOf(project)) {
+        expect(plate.caption.trim().length, `${project.slug} plate ${plate.src} caption`).toBeGreaterThan(0);
       }
     }
   });
 
-  it("labels each figure of a slideshow, so its controls can name them", () => {
-    for (const project of projects.filter((p) => (p.plates?.length ?? 0) > 1)) {
-      for (const plate of project.plates!) {
-        expect(plate.label, `${project.title} -> ${plate.src}`).toBeTruthy();
-      }
-    }
+  it("labels every plate", () => {
+    for (const plate of projects.flatMap(platesOf)) expect(plate.label, plate.src).toBeTruthy();
   });
 
   it("shows Eclipse, Eclipse Web, Art N Me, and GDGoC Events in pictures", () => {
     for (const slug of ["eclipse", "eclipse-web", "art-n-me", "gdgoc-events"]) {
-      const project = projects.find((p) => p.slug === slug);
-      expect(project?.plates?.length, slug).toBeGreaterThan(1);
+      const project = projects.find((p) => p.slug === slug)!;
+      expect(platesOf(project).length, slug).toBeGreaterThan(1);
     }
   });
 

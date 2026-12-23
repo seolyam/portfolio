@@ -28,7 +28,6 @@
   --gutter: clamp(16px, 2.5vw, 32px);
   --space-tight: 4rem;
   --space-normal: 8rem;
-  --space-airy: 14rem;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -46,11 +45,9 @@
   --ink: #f0eee6;
   --muted: #aeaba2;
   --line: color-mix(in srgb, var(--ink) 10%, transparent);
-  --accent: #de4f64;
   --accent-text: #de4f64;
   --glow: #ff3b4e;
   --owl-glow: 1;
-  --curtain: #0e0e0d;
 
   color-scheme: dark;
 }
@@ -62,13 +59,11 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
-  --color-glow: var(--glow);
   --color-curtain: var(--curtain);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --text-mega: var(--t-mega);
   --text-xl-display: var(--t-xl);
   --text-l-display: var(--t-l);
   --text-m-display: var(--t-m);
@@ -79,13 +74,8 @@
   --spacing-gutter: var(--gutter);
   --spacing-tight: var(--space-tight);
   --spacing-normal: var(--space-normal);
-  --spacing-airy: var(--space-airy);
 
-  --ease-out-watch: var(--ease-out);
   --ease-inout-watch: var(--ease-inout);
-  --duration-fast: var(--d-fast);
-  --duration-base: var(--d-base);
-  --duration-slow: var(--d-slow);
 }
 
 @layer base {
@@ -422,10 +412,6 @@ html.intro-js .nw-intro-curtain {
   transform-origin: left;
 }
 
-.nw-link[aria-current]::after {
-  background-color: var(--accent-text);
-}
-
 /* The current link is already underlined, so its hover thickens the rule instead */
 .nw-link[aria-current]:hover::after,
 .nw-link[aria-current]:focus-visible::after {
@@ -523,20 +509,17 @@ html.intro-js .nw-intro-curtain {
 }
 
 .nw-wipe:hover::before,
-.nw-wipe:focus-within::before,
-.nw-wipe:focus-visible::before {
+.nw-wipe:focus-within::before {
   transform: scaleY(1);
 }
 
 .nw-wipe:hover,
-.nw-wipe:focus-within,
-.nw-wipe:focus-visible {
+.nw-wipe:focus-within {
   color: var(--ground);
 }
 
 .nw-wipe:hover .nw-wipe-muted,
-.nw-wipe:focus-within .nw-wipe-muted,
-.nw-wipe:focus-visible .nw-wipe-muted {
+.nw-wipe:focus-within .nw-wipe-muted {
   color: var(--ground);
 }
 
@@ -678,8 +661,7 @@ html.intro-js .nw-intro-curtain {
 }
 
 .nw-wipe:hover .work-row-go,
-.nw-wipe:focus-within .work-row-go,
-.nw-wipe:focus-visible .work-row-go {
+.nw-wipe:focus-within .work-row-go {
   transform: translateX(4px);
 }
 
@@ -705,14 +687,6 @@ html.intro-js .nw-intro-curtain {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .work-row-n {
-    grid-column: 1 / 2;
-  }
-
-  .work-row-t {
-    grid-column: 2 / 5;
-  }
-
   .work-row-r {
     grid-column: 5 / 6;
   }
@@ -734,13 +708,11 @@ html.intro-js .nw-intro-curtain {
   .hero-section {
     min-height: 0;
     align-content: start;
-    padding-top: 7.5rem;
     padding-bottom: 2rem;
     row-gap: 1.5rem;
   }
 
   .hero-slot {
-    grid-row: 1;
     grid-column: 1 / -1;
     justify-self: start;
     width: 58vw;
@@ -797,18 +769,12 @@ html.intro-js .nw-intro-curtain {
   }
 
   .work-row-go {
-    display: block;
     grid-column: 2 / 3;
     grid-row: 2;
-    justify-self: end;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   .nw-intro-curtain,
   .nw-blink-bars {
     display: none !important;
@@ -818,11 +784,6 @@ html.intro-js .nw-intro-curtain {
     display: none;
   }
 
-  html[data-perch="hero"] .site-header-wm {
-    opacity: 1;
-    transform: none;
-  }
-
   .nw-inline-link::after,
   .nw-inline-arrow {
     transition: none;
@@ -830,11 +791,8 @@ html.intro-js .nw-intro-curtain {
 
   .nw-inline-link:hover .nw-inline-arrow,
   .nw-inline-link:focus-visible .nw-inline-arrow,
-  .nw-inline-link:hover .nw-inline-arrow-right,
-  .nw-inline-link:focus-visible .nw-inline-arrow-right,
   .nw-wipe:hover .work-row-go,
-  .nw-wipe:focus-within .work-row-go,
-  .nw-wipe:focus-visible .work-row-go {
+  .nw-wipe:focus-within .work-row-go {
     transform: none;
   }
 

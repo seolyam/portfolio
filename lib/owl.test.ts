@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { OWL_EYES, OWL_LIDS, OWL_PATHS, OWL_VIEWBOX, parsePolygonPoints, type LidState } from "./owl";
+import { OWL_EYES, OWL_LIDS, OWL_PATHS, OWL_VIEWBOX, type LidState } from "./owl";
+
+const parsePolygonPoints = (points: string) =>
+  points.split(" ").map((pair) => pair.split(",").map(Number) as [number, number]);
 
 describe("owl geometry", () => {
   it("exposes valid viewBox and paths", () => {
