@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MAX_QUESTION } from "@/lib/ask/question";
 import { splitLinks } from "@/lib/ask/links";
 
@@ -17,6 +17,9 @@ export function AskForm() {
   const [state, setState] = useState<State>({ status: "idle" });
   const controller = useRef<AbortController | null>(null);
   const busy = state.status === "asking";
+
+  // Leaving the page stops the stream, so no answer is generated (and paid for) unread.
+  useEffect(() => () => controller.current?.abort(), []);
 
   async function ask(q: string) {
     const text = q.trim();

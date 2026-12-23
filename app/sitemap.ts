@@ -12,5 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: site.url, changeFrequency: "monthly", priority: 1 },
     ...workEntries,
+    { url: `${site.url}/ask`, changeFrequency: "monthly", priority: 0.5 },
   ];
 }

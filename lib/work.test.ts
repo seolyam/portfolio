@@ -35,8 +35,8 @@ describe("work helpers", () => {
       project: { slug: "eclipse" },
     });
     expect(resolveNextCaseStudy("eclipse")).toMatchObject({
-      label: "The other half",
-      project: { slug: "eclipse-web" },
+      label: "Next project",
+      project: { slug: "gdgoc-events" },
     });
     expect(resolveNextCaseStudy("gdgoc-events")).toMatchObject({
       label: "Next project",

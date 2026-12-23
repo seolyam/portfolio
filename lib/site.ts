@@ -2,7 +2,8 @@ export const site = {
   name: "Lhiam Andrei Lingco",
   shortName: "Lhiam Lingco",
   role: "Software engineer",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://seolyam.com",
+  /** No trailing slash: every use appends a path. */
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://seolyam.com").replace(/\/+$/, ""),
   email: "leeyam.dev@gmail.com",
   description:
     "Software engineer building full-stack web systems with Next.js, TypeScript and Supabase, AI features with guardrails and evals, and game client tooling.",
@@ -18,9 +19,9 @@ export const site = {
 };
 
 export const links = [
-  { id: "github", label: "GitHub", href: "https://github.com/seolyam", display: "github.com/seolyam" },
-  { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/seolyam/", display: "linkedin.com/in/seolyam" },
-  { id: "resume", label: "Résumé", href: "/resume.pdf", display: "resume.pdf" },
+  { id: "github", label: "GitHub", href: "https://github.com/seolyam" },
+  { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/seolyam/" },
+  { id: "resume", label: "Résumé", href: "/resume.pdf" },
 ] as const;
 
 export const principles = [

@@ -15,8 +15,6 @@ export function PageTransition() {
   const pathname = usePathname();
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const topBarRef = useRef<HTMLDivElement>(null);
-  const bottomBarRef = useRef<HTMLDivElement>(null);
 
   const busyRef = useRef(false);
   const closedRef = useRef(false);
@@ -34,41 +32,40 @@ export function PageTransition() {
     }
   }, []);
 
+  const settle = useCallback(() => {
+    if (containerRef.current) containerRef.current.style.pointerEvents = "none";
+    busyRef.current = false;
+    closedRef.current = false;
+    modeRef.current = "idle";
+  }, []);
+
   const openBars = useCallback(() => {
     clearSafety();
-    const container = containerRef.current;
-    const topBar = topBarRef.current;
-    const bottomBar = bottomBarRef.current;
-    if (!container || !topBar || !bottomBar) {
-      busyRef.current = false;
-      closedRef.current = false;
-      modeRef.current = "idle";
-      return;
-    }
-
     activeTweenRef.current?.kill();
+    const container = containerRef.current;
+    if (!container) return settle();
 
     if (prefersReducedMotion()) {
-      gsap.set([topBar, bottomBar], { scaleY: 0 });
-      container.style.pointerEvents = "none";
-      busyRef.current = false;
-      closedRef.current = false;
-      modeRef.current = "idle";
-      return;
+      gsap.set(container.children, { scaleY: 0 });
+      return settle();
     }
 
-    activeTweenRef.current = gsap.to([topBar, bottomBar], {
+    activeTweenRef.current = gsap.to(container.children, {
       scaleY: 0,
       duration: OPEN_S,
       ease: easeInOutCubic,
-      onComplete: () => {
-        container.style.pointerEvents = "none";
-        busyRef.current = false;
-        closedRef.current = false;
-        modeRef.current = "idle";
-      },
+      onComplete: settle,
     });
-  }, [clearSafety]);
+  }, [clearSafety, settle]);
+
+  /** The bars are shut: reopen them even if the route change never lands. */
+  const holdClosed = useCallback(() => {
+    closedRef.current = true;
+    clearSafety();
+    safetyTimerRef.current = window.setTimeout(() => {
+      if (closedRef.current) openBars();
+    }, SAFETY_OPEN_MS);
+  }, [clearSafety, openBars]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -102,16 +99,11 @@ export function PageTransition() {
         return;
       }
 
-      // Skip external origins and hash-only / same-page links.
-      if (url.origin !== window.location.origin) return;
-      if (url.pathname === window.location.pathname && url.search === window.location.search) {
-        return;
-      }
+      // Skip external origins and same-page links: only a new pathname reopens the bars.
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
 
       const container = containerRef.current;
-      const topBar = topBarRef.current;
-      const bottomBar = bottomBarRef.current;
-      if (!container || !topBar || !bottomBar) return;
+      if (!container) return;
 
       e.preventDefault(); // next/link sees defaultPrevented and stands down
       if (busyRef.current) return;
@@ -125,17 +117,13 @@ export function PageTransition() {
 
       container.style.pointerEvents = "auto";
       activeTweenRef.current?.kill();
-      activeTweenRef.current = gsap.to([topBar, bottomBar], {
+      activeTweenRef.current = gsap.to(container.children, {
         scaleY: 1,
         duration: CLOSE_S,
         ease: easeInOutCubic,
         onComplete: () => {
-          closedRef.current = true;
+          holdClosed();
           router.push(href, { scroll: false });
-          clearSafety();
-          safetyTimerRef.current = window.setTimeout(() => {
-            if (closedRef.current) openBars();
-          }, SAFETY_OPEN_MS);
         },
       });
     };
@@ -153,16 +141,10 @@ export function PageTransition() {
       if (window.location.pathname === lastPathnameRef.current) return;
 
       const container = containerRef.current;
-      const topBar = topBarRef.current;
-      const bottomBar = bottomBarRef.current;
-      if (!container || !topBar || !bottomBar) return;
+      if (!container) return;
 
-      closedRef.current = true;
-      gsap.set([topBar, bottomBar], { scaleY: 1 });
-      clearSafety();
-      safetyTimerRef.current = window.setTimeout(() => {
-        if (closedRef.current) openBars();
-      }, SAFETY_OPEN_MS);
+      gsap.set(container.children, { scaleY: 1 });
+      holdClosed();
     };
 
     document.addEventListener("click", onClick, true);
@@ -173,7 +155,7 @@ export function PageTransition() {
       clearSafety();
       activeTweenRef.current?.kill();
     };
-  }, [router, clearSafety, openBars]);
+  }, [router, clearSafety, openBars, holdClosed]);
 
   useEffect(() => {
     lastPathnameRef.current = pathname;
@@ -188,14 +170,10 @@ export function PageTransition() {
     pendingHashRef.current = "";
 
     if (wasPush) {
-      if (hash) {
-        const id = decodeURIComponent(hash.slice(1));
-        const target = document.getElementById(id);
-        if (target) {
-          target.scrollIntoView({ behavior: "instant" });
-        } else {
-          window.scrollTo({ top: 0, behavior: "instant" });
-        }
+      // Raw, not percent-decoded: section ids are ASCII, and decoding throws on a malformed hash.
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: "instant" });
       } else {
         window.scrollTo({ top: 0, behavior: "instant" });
       }
@@ -214,8 +192,8 @@ export function PageTransition() {
 
   return (
     <div ref={containerRef} className="nw-blink-bars" aria-hidden="true">
-      <div ref={topBarRef} className="nw-blink-bar nw-blink-bar-top" />
-      <div ref={bottomBarRef} className="nw-blink-bar nw-blink-bar-bottom" />
+      <div className="nw-blink-bar nw-blink-bar-top" />
+      <div className="nw-blink-bar nw-blink-bar-bottom" />
     </div>
   );
 }

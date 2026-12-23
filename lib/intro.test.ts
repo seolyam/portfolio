@@ -6,7 +6,6 @@ describe("intro timing selection", () => {
     expect(selectIntroTiming(1440, 8)).toEqual(FULL_INTRO_TIMING);
     expect(selectIntroTiming(640, 8)).toEqual(FULL_INTRO_TIMING);
     expect(selectIntroTiming(1440, undefined)).toEqual(FULL_INTRO_TIMING);
-    expect(FULL_INTRO_TIMING.totalDuration).toBeCloseTo(2.0, 6);
     expect(FULL_INTRO_TIMING.flyAt + FULL_INTRO_TIMING.flyDuration).toBeCloseTo(2.0, 6);
   });
 
@@ -20,7 +19,7 @@ describe("intro timing selection", () => {
     expect(SHORT_INTRO_TIMING.beakAt).toBe(0.6);
     expect(SHORT_INTRO_TIMING.flyAt).toBe(0.8);
     expect(SHORT_INTRO_TIMING.flyDuration).toBe(0.5);
-    expect(SHORT_INTRO_TIMING.totalDuration).toBeCloseTo(1.3, 6);
+    expect(SHORT_INTRO_TIMING.flyAt + SHORT_INTRO_TIMING.flyDuration).toBeCloseTo(1.3, 6);
   });
 
   it("uses the short intro when hardwareConcurrency <= 4 even on wide viewports", () => {

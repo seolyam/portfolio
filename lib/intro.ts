@@ -1,5 +1,4 @@
 export type IntroTiming = {
-  variant: "full" | "short";
   lidsAt: number;
   lidsDuration: number;
   vAt: number;
@@ -18,14 +17,12 @@ export type IntroTiming = {
   curtainDuration: number;
   themeAt: number;
   themeDuration: number;
-  totalDuration: number;
 };
 
 export const SHORT_INTRO_MAX_WIDTH = 640;
 export const SHORT_INTRO_MAX_CORES = 4;
 
 export const FULL_INTRO_TIMING: IntroTiming = {
-  variant: "full",
   lidsAt: 0.2,
   lidsDuration: 0.4,
   vAt: 0.7,
@@ -44,11 +41,9 @@ export const FULL_INTRO_TIMING: IntroTiming = {
   curtainDuration: 0.65,
   themeAt: 0.15,
   themeDuration: 0.45,
-  totalDuration: 2.0,
 };
 
 export const SHORT_INTRO_TIMING: IntroTiming = {
-  variant: "short",
   lidsAt: 0.1,
   lidsDuration: 0.3,
   vAt: 0.45,
@@ -67,7 +62,6 @@ export const SHORT_INTRO_TIMING: IntroTiming = {
   curtainDuration: 0.45,
   themeAt: 0.1,
   themeDuration: 0.35,
-  totalDuration: 1.3,
 };
 
 /**

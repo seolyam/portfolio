@@ -1,16 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { OwlArms, OwlEyes, OwlLids } from "@/components/owl-parts";
 import { gsap } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/motion";
-import { OWL_EYES, OWL_LIDS, OWL_PATHS, OWL_VIEWBOX } from "@/lib/owl";
+import { OWL_LIDS, OWL_PATHS, OWL_VIEWBOX } from "@/lib/owl";
 import { getTheme } from "@/lib/theme";
 
 export function NotFoundOwl({ className }: { className?: string }) {
-  const rawId = useId();
-  const uid = `nf-owl-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const leftClipId = `${uid}-l`;
-  const rightClipId = `${uid}-r`;
+  const uid = `nf-owl-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}-`;
 
   const lidLeftRef = useRef<SVGPolygonElement>(null);
   const lidRightRef = useRef<SVGPolygonElement>(null);
@@ -82,41 +80,16 @@ export function NotFoundOwl({ className }: { className?: string }) {
     >
       <title>Lhiam Lingco owl mark looking around</title>
       <defs>
-        <clipPath id={leftClipId}>
-          <polygon ref={lidLeftRef} points={OWL_LIDS.closed.left} />
-        </clipPath>
-        <clipPath id={rightClipId}>
-          <polygon ref={lidRightRef} points={OWL_LIDS.closed.right} />
-        </clipPath>
+        <OwlLids uid={uid} state="closed" refs={[lidLeftRef, lidRightRef]} />
       </defs>
 
       <g className="owl-v">
-        <path d={OWL_PATHS.arm} />
-        <path d={OWL_PATHS.arm} transform="translate(200,0) scale(-1,1)" />
+        <OwlArms />
         <path d={OWL_PATHS.beak} />
       </g>
 
       <g className="owl-eyes">
-        <g clipPath={`url(#${leftClipId})`}>
-          <circle cx={OWL_EYES.left.cx} cy={OWL_EYES.left.cy} r={OWL_EYES.left.r} />
-          <circle
-            ref={pupilLeftRef}
-            className="owl-pupil"
-            cx={OWL_EYES.left.pupil.cx}
-            cy={OWL_EYES.left.pupil.cy}
-            r={OWL_EYES.left.pupil.r}
-          />
-        </g>
-        <g clipPath={`url(#${rightClipId})`}>
-          <circle cx={OWL_EYES.right.cx} cy={OWL_EYES.right.cy} r={OWL_EYES.right.r} />
-          <circle
-            ref={pupilRightRef}
-            className="owl-pupil"
-            cx={OWL_EYES.right.pupil.cx}
-            cy={OWL_EYES.right.pupil.cy}
-            r={OWL_EYES.right.pupil.r}
-          />
-        </g>
+        <OwlEyes uid={uid} refs={[pupilLeftRef, pupilRightRef]} />
       </g>
     </svg>
   );
