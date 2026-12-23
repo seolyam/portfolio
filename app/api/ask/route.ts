@@ -4,13 +4,21 @@ import { cleanQuestion } from "@/lib/ask/question";
 import { createThrottle } from "@/lib/ask/throttle";
 
 // Public "Ask about my work" endpoint. Layers, cheapest first: the feature is
-// off without a key; BotID turns away scripted clients; a per-visitor throttle;
-// short questions and capped answers. The hard limit is outside the app: the
+// off without a key; BotID turns away scripted clients; short questions and
+// capped answers; limits per visitor and for everyone. Those limits are counted
+// per server instance, so the hard limit is outside the app: the
 // Gemini project's spend cap and daily request quota.
 
 export const maxDuration = 30;
 
-const throttle = createThrottle({ windowMs: 10 * 60 * 1000, max: 8 });
+const MINUTE = 60 * 1000;
+const DAY = 24 * 60 * MINUTE;
+const visitorBurst = createThrottle({ windowMs: 10 * MINUTE, max: 5 });
+const visitorDay = createThrottle({ windowMs: DAY, max: 15 });
+/** About $0.28 a day at the measured cost per answer. */
+const everyoneDay = createThrottle({ windowMs: DAY, max: 200 });
+
+const tooMany = (error: string) => Response.json({ error }, { status: 429 });
 
 export async function POST(request: Request) {
   const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
@@ -19,13 +27,14 @@ export async function POST(request: Request) {
   const verdict = await checkBotId();
   if (verdict.isBot) return Response.json({ error: "This looked automated, so it was blocked." }, { status: 403 });
 
-  const visitor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (throttle.hit(visitor)) {
-    return Response.json({ error: "That's a lot of questions at once. Try again in a few minutes." }, { status: 429 });
-  }
-
   const cleaned = cleanQuestion(await request.json().catch(() => null));
   if (!cleaned.ok) return Response.json({ error: cleaned.error }, { status: 400 });
+
+  // Visitor limits come first, so one visitor's refused questions never use up everyone's.
+  const visitor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (visitorBurst.hit(visitor)) return tooMany("That's a lot of questions at once. Try again in a few minutes.");
+  if (visitorDay.hit(visitor)) return tooMany("That's the limit for today. Come back tomorrow, or email me.");
+  if (everyoneDay.hit("everyone")) return tooMany("Ask has reached its limit for today. Come back tomorrow, or email me.");
 
   const result = streamAnswer(cleaned.question, {
     model: askModel(apiKey),

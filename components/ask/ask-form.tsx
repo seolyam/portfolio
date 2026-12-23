@@ -3,20 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { MAX_QUESTION } from "@/lib/ask/question";
 import { splitLinks } from "@/lib/ask/links";
-
-const SUGGESTIONS = [
-  "What AI work has Lhiam shipped?",
-  "What did Lhiam do on Umamin?",
-  "Which stack does Lhiam use most?",
-];
+import { pickSuggestions } from "@/lib/ask/suggestions";
 
 type State = { status: "idle" } | { status: "asking"; answer: string } | { status: "done"; answer: string } | { status: "error"; message: string };
 
 export function AskForm() {
   const [question, setQuestion] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const controller = useRef<AbortController | null>(null);
   const busy = state.status === "asking";
+
+  // Picked in the browser: the page is prerendered, so a server pick would be the same for everyone.
+  useEffect(() => setSuggestions(pickSuggestions()), []);
 
   // Leaving the page stops the stream, so no answer is generated (and paid for) unread.
   useEffect(() => () => controller.current?.abort(), []);
@@ -93,8 +92,8 @@ export function AskForm() {
         </button>
       </form>
 
-      <ul className="mt-4 flex flex-wrap gap-2" aria-label="Example questions">
-        {SUGGESTIONS.map((s) => (
+      <ul className="mt-4 flex min-h-11 flex-wrap gap-2" aria-label="Example questions">
+        {suggestions.map((s) => (
           <li key={s}>
             <button
               type="button"

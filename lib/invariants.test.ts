@@ -2,6 +2,7 @@ import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { splitLinks } from "./ask/links";
 import { MAX_QUESTION, cleanQuestion } from "./ask/question";
+import { SUGGESTIONS, pickSuggestions } from "./ask/suggestions";
 import { createThrottle } from "./ask/throttle";
 import { GLANCE_MAX_OFFSET, LID_CLOSED_Y, PUPIL_DILATE_SCALE, nextGlanceTarget } from "./blink";
 import { FULL_INTRO_TIMING, SHORT_INTRO_TIMING, selectIntroTiming } from "./intro";
@@ -177,6 +178,20 @@ describe("ask", () => {
         expect(cleanQuestion({ question: res.question })).toEqual(res);
       }),
     );
+  });
+
+  it("suggestions are three different valid questions, and every one gets a turn", async () => {
+    for (const q of SUGGESTIONS) expect(cleanQuestion({ question: q })).toEqual({ ok: true, question: q });
+    await fc.assert(
+      fc.property(fc.array(fc.integer({ min: 0, max: 999 }), { minLength: 3, maxLength: 3 }), (rolls) => {
+        let i = 0;
+        const picked = pickSuggestions(3, () => rolls[i++] / 1000);
+        expect(new Set(picked).size).toBe(3);
+        for (const q of picked) expect(SUGGESTIONS).toContain(q);
+      }),
+    );
+    const firsts = SUGGESTIONS.map((_, i) => pickSuggestions(1, () => (i + 0.5) / SUGGESTIONS.length)[0]);
+    expect(firsts).toEqual(SUGGESTIONS);
   });
 
   it("splitLinks loses no text and only links valid https URLs, without markdown or punctuation", async () => {
