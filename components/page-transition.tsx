@@ -18,8 +18,8 @@ export function PageTransition() {
 
   const busyRef = useRef(false);
   const closedRef = useRef(false);
-  const modeRef = useRef<"idle" | "push" | "pop">("idle");
-  const pendingHashRef = useRef("");
+  /** Hash of the page being pushed, until it lands. Null when no push is in flight. */
+  const pushedHashRef = useRef<string | null>(null);
   const firstRenderRef = useRef(true);
   const lastPathnameRef = useRef(pathname);
   const safetyTimerRef = useRef<number | null>(null);
@@ -36,7 +36,6 @@ export function PageTransition() {
     if (containerRef.current) containerRef.current.style.pointerEvents = "none";
     busyRef.current = false;
     closedRef.current = false;
-    modeRef.current = "idle";
   }, []);
 
   const openBars = useCallback(() => {
@@ -109,8 +108,10 @@ export function PageTransition() {
       if (busyRef.current) return;
 
       busyRef.current = true;
-      modeRef.current = "push";
-      pendingHashRef.current = url.hash;
+      // The bars may be shut for a Back still loading: this click takes them over, so neither the
+      // safety timer nor that page landing reopens them and drops the push below.
+      clearSafety();
+      closedRef.current = false;
 
       const href = url.pathname + url.search + url.hash;
       router.prefetch(href);
@@ -123,14 +124,14 @@ export function PageTransition() {
         ease: easeInOutCubic,
         onComplete: () => {
           holdClosed();
+          pushedHashRef.current = url.hash;
           router.push(href, { scroll: false });
         },
       });
     };
 
     const onPopState = () => {
-      modeRef.current = "pop";
-      pendingHashRef.current = "";
+      pushedHashRef.current = null;
 
       if (closedRef.current || busyRef.current) {
         openBars();
@@ -165,11 +166,10 @@ export function PageTransition() {
       return;
     }
 
-    const wasPush = modeRef.current === "push";
-    const hash = pendingHashRef.current;
-    pendingHashRef.current = "";
+    const hash = pushedHashRef.current;
+    pushedHashRef.current = null;
 
-    if (wasPush) {
+    if (hash !== null) {
       // Raw, not percent-decoded: section ids are ASCII, and decoding throws on a malformed hash.
       const target = document.getElementById(hash.slice(1));
       if (target) {
@@ -181,13 +181,10 @@ export function PageTransition() {
 
     if (closedRef.current) {
       const raf = window.requestAnimationFrame(() => {
-        openBars();
+        if (closedRef.current) openBars();
       });
       return () => window.cancelAnimationFrame(raf);
     }
-
-    modeRef.current = "idle";
-    busyRef.current = false;
   }, [pathname, openBars]);
 
   return (

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const streamAnswer = vi.hoisted(() => vi.fn(() => ({ toTextStreamResponse: () => new Response("ok") })));
+const streamAnswer = vi.hoisted(() => vi.fn(() => ({ stream: new ReadableStream({ start: (c) => c.close() }) })));
 vi.mock("botid/server", () => ({ checkBotId: async () => ({ isBot: false }) }));
 vi.mock("@/lib/ask/answer", () => ({ askModel: () => ({}), streamAnswer }));
 
@@ -39,6 +39,17 @@ it("answers 15 a day per visitor, however patiently they ask", async () => {
     vi.advanceTimersByTime(10 * MINUTE);
   }
   expect(answered).toBe(15);
+});
+
+it("a question refused by one limit doesn't count toward another", async () => {
+  for (let i = 0; i < 200; i++) await ask(`visitor-${i}`);
+  vi.advanceTimersByTime(60 * MINUTE);
+  for (let i = 0; i < 30; i++) {
+    expect(await ask("late")).toBe(429);
+    vi.advanceTimersByTime(3 * MINUTE);
+  }
+  vi.advanceTimersByTime(22 * 60 * MINUTE); // the first 200 have expired, the refusals haven't
+  expect(await ask("late")).toBe(200);
 });
 
 it("never calls the model more than 200 times a day, and refused questions don't count", async () => {
