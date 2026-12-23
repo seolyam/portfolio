@@ -28,7 +28,7 @@ import {
   type SlotRect,
   type StagePose,
 } from "@/lib/perch";
-import { getTheme, INTRO_SEEN_KEY } from "@/lib/theme";
+import { getTheme, INTRO_SEEN_KEY, type Theme } from "@/lib/theme";
 
 const ASPECT = 124 / 184;
 
@@ -354,12 +354,7 @@ export function OwlStage() {
 
     // Theme observer: glide lids in 0.65 s (power3.inOut) and cross-fade V glow.
     let lastTheme = initialTheme;
-    const themeObserver = new MutationObserver(() => {
-      const next = getTheme();
-      if (next === lastTheme) return;
-      lastTheme = next;
-      if (introRunningRef.current) return;
-
+    const glideToTheme = (next: Theme) => {
       const targetGlow = next === "night" ? 1 : 0;
       if (reducedRef.current) {
         gsap.set(lidL, { attr: { points: OWL_LIDS[next].left } });
@@ -395,6 +390,12 @@ export function OwlStage() {
           delete stage.dataset.glow;
         },
       });
+    };
+    const themeObserver = new MutationObserver(() => {
+      const next = getTheme();
+      if (next === lastTheme) return;
+      lastTheme = next;
+      if (!introRunningRef.current) glideToTheme(next);
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -500,6 +501,8 @@ export function OwlStage() {
                 sessionStorage.setItem(INTRO_SEEN_KEY, "1");
               } catch {}
               sync();
+              // The landing aimed at the theme it started with; the visitor may have switched since.
+              if (getTheme() !== k) glideToTheme(getTheme());
               scheduleBlink();
               scheduleGlance(GLANCE_FIRST_MS);
             },

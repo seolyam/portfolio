@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { MAX_QUESTION } from "@/lib/ask/question";
 import { splitLinks } from "@/lib/ask/links";
+import { END_OF_ANSWER } from "@/lib/ask/stream";
 import { pickSuggestions } from "@/lib/ask/suggestions";
 
-type State = { status: "idle" } | { status: "asking"; answer: string } | { status: "done"; answer: string } | { status: "error"; message: string };
+type State = { status: "idle" } | { status: "asking"; answer: string } | { status: "done"; answer: string; cutOff: boolean } | { status: "error"; message: string };
 
 export function AskForm() {
   const [question, setQuestion] = useState("");
@@ -43,15 +44,17 @@ export function AskForm() {
       }
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let answer = "";
+      let cutOff = true;
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        answer += value;
+        if (value.includes(END_OF_ANSWER)) cutOff = false;
+        answer += value.replace(END_OF_ANSWER, "");
         setState({ status: "asking", answer });
       }
       setState(
         answer.trim()
-          ? { status: "done", answer }
+          ? { status: "done", answer, cutOff }
           : { status: "error", message: "No answer came back. Try again, or email me." },
       );
     } catch (err) {
@@ -121,6 +124,9 @@ export function AskForm() {
               ),
             )}
           </p>
+        )}
+        {state.status === "done" && state.cutOff && (
+          <p className="mt-4 mb-0 text-body text-accent-text">The answer was cut off. Try again, or email me.</p>
         )}
       </div>
     </div>

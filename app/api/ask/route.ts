@@ -1,6 +1,7 @@
 import { checkBotId } from "botid/server";
 import { askModel, streamAnswer } from "@/lib/ask/answer";
 import { cleanQuestion } from "@/lib/ask/question";
+import { answerResponse } from "@/lib/ask/stream";
 import { createThrottle } from "@/lib/ask/throttle";
 
 // Public "Ask about my work" endpoint. Layers, cheapest first: the feature is
@@ -30,15 +31,18 @@ export async function POST(request: Request) {
   const cleaned = cleanQuestion(await request.json().catch(() => null));
   if (!cleaned.ok) return Response.json({ error: cleaned.error }, { status: 400 });
 
-  // Visitor limits come first, so one visitor's refused questions never use up everyone's.
+  // Every limit is checked before any is counted, so a refused question uses up none of them.
   const visitor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (visitorBurst.hit(visitor)) return tooMany("That's a lot of questions at once. Try again in a few minutes.");
-  if (visitorDay.hit(visitor)) return tooMany("That's the limit for today. Come back tomorrow, or email me.");
-  if (everyoneDay.hit("everyone")) return tooMany("Ask has reached its limit for today. Come back tomorrow, or email me.");
+  if (visitorBurst.isFull(visitor)) return tooMany("That's a lot of questions at once. Try again in a few minutes.");
+  if (visitorDay.isFull(visitor)) return tooMany("That's the limit for today. Come back tomorrow, or email me.");
+  if (everyoneDay.isFull("everyone")) return tooMany("Ask has reached its limit for today. Come back tomorrow, or email me.");
+  visitorBurst.hit(visitor);
+  visitorDay.hit(visitor);
+  everyoneDay.hit("everyone");
 
   const result = streamAnswer(cleaned.question, {
     model: askModel(apiKey),
     abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(20_000)]),
   });
-  return result.toTextStreamResponse();
+  return answerResponse(result);
 }
